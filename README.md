@@ -11,7 +11,7 @@ PulseGuide operates as a **single, portable, self-contained HTML5 application**.
 No backend setup, terminal commands, or API keys are required. All styling, charts, maps, and simulation logic run directly in the browser.
 
 ### How to Open:
-1. Double-click the file: **[`index.html`](file:///c:/Users/aviji/OneDrive/Desktop/project/arcade%20promt/fifa%20chall%204/index.html)**
+1. Double-click the file: **[`index.html`](file:///c:/Users/aviji/OneDrive/Desktop/project/arcade%20promt/PulseGuide/index.html)**
 2. Or drag it into any standard web browser (Chrome, Edge, Safari, Firefox).
 
 ---
@@ -112,7 +112,7 @@ This is the core differentiator of PulseGuide:
 ## 📁 Project Structure
 
 ```
-fifa chall 4/
+PulseGuide/
 ├── index.html         # Full self-contained client-side app (All HTML, CSS, JS, Mock LLM)
 ├── README.md          # Technical documentation & usage instructions
 ├── DEMO_SCRIPT.md     # 2-minute hackathon walkthrough script
