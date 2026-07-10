@@ -1,0 +1,3228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>⚽ PulseGuide — FIFA World Cup 2026 Smart Stadium</title>
+<meta name="description" content="PulseGuide — GenAI Predictive Crowd Digital Twin for FIFA World Cup 2026"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<!-- Leaflet.js — free open-source maps, no API key needed -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Leaflet.heat — free heatmap layer plugin -->
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<style>
+:root {
+  /* Control Tower Operator Dashboard Palette ("Living Bento" Light Editorial) */
+  --bg: #E8F0E2;           /* Sage edge */
+  --bg2: #FBFBF8;          /* Near-white center */
+  --card: #FFFFFF;         /* White card base */
+  --card-hover: #FDFDF9;   /* Flat cream hover shift */
+  --glass: rgba(255, 255, 255, 0.45);
+  --glass2: rgba(255, 255, 255, 0.75);
+  --border: transparent;   /* No hard borders or hairline rules */
+  --borderglow: transparent;
+  --blue: #4FAEE0;         /* Sky blue info accent */
+  --blue-neon: #4FAEE0;
+  --green: #7CB342;       /* Turf green positive/normal accent */
+  --green-neon: #7CB342;
+  --gold: #F0A93E;        /* Amber alert/medium accent */
+  --red: #161616;         /* Ink/near-black */
+  --red-neon: #161616;
+  --orange: #F0A93E;      /* Amber */
+  --purple: #4FAEE0;      /* Sky blue */
+  --cyan: #4FAEE0;
+  --t1: #161616;          /* Ink primary text */
+  --t2: #3A3A3A;          /* Charcoal body text */
+  --t3: #8A9088;          /* Muted grey captions/labels */
+  --sw: 240px;
+  --hh: 68px;
+  --r8: 8px;
+  --r12: 12px;
+  --r16: 28px;             /* Large rounded cards (28px corner radius) */
+  --r20: 32px;             /* 32px corner radius for bento grid */
+
+  /* Fan App - Matchday Companion Palette (Bento Light Style) */
+  --fan-teal: #E8F0E2;    /* Sage backdrop */
+  --fan-gold: #F0A93E;    /* Amber accent */
+  --fan-green: #7CB342;   /* Turf green */
+  --fan-card: #FFFFFF;    /* Clean white ticket card */
+  --fan-navy: #161616;    /* Ink text */
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  background: var(--bg2);
+  color: var(--t2);
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image: radial-gradient(circle at 50% 50%, var(--bg2) 0%, var(--bg) 100%);
+  background-attachment: fixed;
+  transition: background-color 0.3s ease, background-image 0.3s ease, color 0.3s ease;
+}
+
+body.high-contrast {
+  --bg: #b0c9a8;           /* Deepened sage */
+  --bg2: #e8efe5;          /* Solid center */
+  --t1: #000000;           /* Solid black */
+  --t2: #111111;           /* Extra dark charcoal */
+  --t3: #4a5049;           /* Dark grey captions */
+  background-image: none !important;
+  background-color: #b0c9a8 !important;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* ── Layout ── */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: var(--sw);
+  min-height: 100vh;
+  background: rgba(255, 255, 255, 0.45);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(30px);
+}
+
+.main {
+  margin-left: var(--sw);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: var(--hh);
+  background: rgba(255, 255, 255, 0.55);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+.page {
+  padding: 24px 32px;
+  flex: 1;
+}
+
+.dl {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 1024px) {
+  .dl {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* ── Sidebar ── */
+.logo-area {
+  padding: 24px 20px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--t1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo-sub {
+  font-size: 9px;
+  color: var(--cyan);
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 4px;
+  opacity: 0.8;
+}
+
+.nav {
+  flex: 1;
+  padding: 16px 0;
+  overflow-y: auto;
+}
+
+.nav-sec {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--t3);
+  padding: 18px 22px 8px;
+  font-weight: 700;
+}
+
+.navbtn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 22px;
+  cursor: pointer;
+  color: var(--t2);
+  font-size: 13.5px;
+  font-weight: 500;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.navbtn:hover {
+  color: var(--t1);
+  background: var(--glass2);
+  padding-left: 26px;
+}
+
+.navbtn.active {
+  color: #111115;
+  background: rgba(0, 0, 0, 0.035);
+  font-weight: 700;
+}
+
+.navbtn.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  background: #111115;
+  border-radius: 0 4px 4px 0;
+}
+
+.navbtn .ni {
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.sidebar-foot {
+  padding: 18px 22px;
+  border-top: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.015);
+}
+
+.live-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--green-neon);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green-neon);
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .4; transform: scale(1.15); }
+}
+
+/* ── Topbar ── */
+.topbar-title {
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--t1);
+}
+
+.topbar-sub {
+  font-size: 11px;
+  color: var(--t3);
+  margin-top: 2px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.topbar-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.topbar-stat-v {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--t1);
+  text-shadow: none;
+}
+
+#clock, .live-timer {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.topbar-stat-l {
+  font-size: 9.5px;
+  color: var(--t3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 16px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(124, 179, 66, 0.08);
+  border: 1px solid rgba(124, 179, 66, 0.25);
+  color: var(--green);
+  box-shadow: none;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--card);
+  border: none;
+  border-radius: var(--r16);
+  box-shadow: 0 8px 30px rgba(22, 22, 22, 0.035), 0 2px 8px rgba(22, 22, 22, 0.015);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.card:hover {
+  background: var(--card-hover);
+  border-color: transparent;
+  box-shadow: 0 16px 40px rgba(22, 22, 22, 0.06), 0 4px 12px rgba(22, 22, 22, 0.02);
+  transform: translateY(-2px);
+}
+
+.ch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 0;
+  margin-bottom: 16px;
+}
+
+.ctitle {
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.3px;
+  color: var(--t1);
+}
+
+.cb {
+  padding: 0 24px 24px;
+}
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 20px;
+  border-radius: var(--r8);
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: inherit;
+  min-height: 40px;
+}
+
+.btn-blue {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+}
+
+.btn-blue:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.6);
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+.btn-green {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+}
+
+.btn-green:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+}
+
+.btn-red {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+}
+
+.btn-red:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6);
+}
+
+.btn-ghost {
+  background: var(--glass);
+  color: var(--t2);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover {
+  background: var(--glass2);
+  color: var(--t1);
+  border-color: var(--borderglow);
+}
+
+.btn-purple {
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+}
+
+.btn-purple:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+}
+
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 11.5px;
+  min-height: 32px;
+  border-radius: 6px;
+}
+
+.btn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* ── Badges ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-g {
+  background: rgba(16, 185, 129, 0.08);
+  color: var(--green-neon);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.badge-y {
+  background: rgba(245, 158, 11, 0.08);
+  color: var(--gold);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.badge-r {
+  background: rgba(239, 68, 68, 0.08);
+  color: var(--red-neon);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  animation: crit 2s ease-in-out infinite;
+}
+
+.badge-b {
+  background: rgba(59, 130, 246, 0.08);
+  color: var(--blue-neon);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+}
+
+.badge-p {
+  background: rgba(139, 92, 246, 0.08);
+  color: #c084fc;
+  border: 1px solid rgba(139, 92, 246, 0.25);
+}
+
+@keyframes crit {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(22, 22, 22, 0.1); }
+  50% { box-shadow: 0 0 0 6px rgba(22, 22, 22, 0); }
+}
+
+@keyframes pulse-marker {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(240, 169, 62, 0.5); }
+  70% { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(240, 169, 62, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(240, 169, 62, 0); }
+}
+
+/* ── KPI cards ── */
+.kpi {
+  padding: 20px 22px;
+  background: var(--card);
+  border-color: var(--border);
+}
+
+.kpi-lbl {
+  font-size: 9.5px;
+  color: var(--t3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+  display: block;
+}
+
+.kpi-icon {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 38px;
+  height: 38px;
+  background: #161616;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 15px;
+  box-shadow: 0 4px 12px rgba(22, 22, 22, 0.12);
+  opacity: 1;
+}
+
+.kpi-val {
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 42px;
+  font-weight: 800;
+  color: var(--t1) !important;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+  margin-top: 10px;
+}
+
+.kpi-sub {
+  font-size: 10.5px;
+  color: var(--t3);
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+/* ── Scenario buttons ── */
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.sc-btn {
+  padding: 14px 16px;
+  border-radius: var(--r12);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  color: var(--t2);
+  font-family: inherit;
+}
+
+.sc-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--borderglow);
+  color: var(--t1);
+  transform: translateY(-2px);
+}
+
+.sc-btn.active {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: var(--blue-neon);
+  color: var(--t1);
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+}
+
+.sc-icon {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.sc-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--t1);
+}
+
+.sc-desc {
+  font-size: 10px;
+  color: var(--t3);
+  margin-top: 3px;
+  line-height: 1.3;
+}
+
+/* ── Briefings ── */
+.brief {
+  padding: 14px 16px;
+  border-radius: var(--r12);
+  margin-bottom: 12px;
+  border-left: 4px solid;
+  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 255, 255, 0.1);
+  transition: all 0.2s;
+}
+
+.brief:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.brief.critical { border-color: var(--red); background: rgba(239, 68, 68, 0.05); }
+.brief.warning { border-color: var(--orange); background: rgba(249, 115, 22, 0.05); }
+.brief.moderate { border-color: var(--gold); background: rgba(245, 158, 11, 0.05); }
+.brief.normal { border-color: var(--green); background: rgba(16, 185, 129, 0.05); }
+
+.brief-title {
+  font-weight: 700;
+  font-size: 12.5px;
+  margin-bottom: 6px;
+  font-family: 'Instrument Sans', sans-serif;
+  letter-spacing: 0.2px;
+}
+
+.brief-body {
+  font-size: 11.5px;
+  color: var(--t2);
+  line-height: 1.6;
+}
+
+.brief-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.brief-act {
+  font-size: 11px;
+  color: var(--t2);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.brief-act::before {
+  content: '⚡';
+  color: var(--cyan);
+  font-size: 10px;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.brief-time {
+  font-size: 9.5px;
+  color: var(--t3);
+  margin-top: 10px;
+  text-align: right;
+}
+
+/* ── Progress bars ── */
+.pbar {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.pfill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pfill.green { background: linear-gradient(90deg, #10b981, #34d399); }
+.pfill.yellow { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.pfill.orange { background: linear-gradient(90deg, #f97316, #fb923c); }
+.pfill.red {
+  background: linear-gradient(90deg, #ef4444, #f87171);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+}
+
+/* ── Announcement tabs ── */
+.ann-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.ann-tab {
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--t3);
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.ann-tab:hover {
+  color: var(--t1);
+  border-color: var(--borderglow);
+}
+
+.ann-tab.active {
+  background: rgba(139, 92, 246, 0.15);
+  border-color: var(--purple);
+  color: #c084fc;
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.2);
+}
+
+.ann-out {
+  padding: 14px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border);
+  border-radius: var(--r12);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--t2);
+  min-height: 80px;
+}
+
+/* ── Lang selector ── */
+.langs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.langbtn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--t2);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.langbtn:hover {
+  color: var(--t1);
+  border-color: var(--borderglow);
+}
+
+.langbtn.active {
+  background: rgba(59, 130, 246, 0.15);
+  border-color: var(--blue-neon);
+  color: var(--blue-neon);
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.15);
+}
+
+/* ── Triage ── */
+.tri-input {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border);
+  border-radius: var(--r12);
+  padding: 12px 16px;
+  font-size: 12px;
+  color: var(--t1);
+  font-family: inherit;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: all 0.2s;
+}
+
+.tri-input:focus {
+  border-color: var(--blue-neon);
+  background: rgba(59, 130, 246, 0.04);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.15);
+}
+
+.tri-input::placeholder {
+  color: var(--t3);
+}
+
+.tri-result {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: var(--r12);
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.15);
+  animation: slidein .3s ease;
+}
+
+.tri-res-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.tri-severity {
+  font-size: 13.5px;
+  font-weight: 700;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.tri-res-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 6px;
+  margin-bottom: 5px;
+}
+
+.dispatch-box {
+  margin-top: 12px;
+  padding: 12px;
+  background: rgba(6, 182, 212, 0.05);
+  border: 1px solid rgba(6, 182, 212, 0.2);
+  border-radius: var(--r8);
+  font-size: 11px;
+  color: var(--cyan);
+  line-height: 1.6;
+  font-family: 'Space Grotesk', monospace;
+}
+
+/* ── Leaflet Map custom styles ── */
+#stadium-map {
+  border: 1px solid var(--border);
+}
+
+.leaflet-popup-content-wrapper {
+  background: #111116 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: var(--r12) !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25) !important;
+}
+
+.leaflet-popup-tip {
+  background: #111116 !important;
+  border: none !important;
+}
+
+/* ── Fan PWA device ── */
+.pwa-frame {
+  width: 350px;
+  min-height: 680px;
+  background: #060b19;
+  border: 4px solid rgba(255, 255, 255, 0.15);
+  border-radius: 36px;
+  overflow: hidden;
+  box-shadow:
+    0 25px 60px rgba(0,0,0,0.8),
+    0 0 40px rgba(59,130,246,0.15);
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  position: relative;
+}
+
+.pwa-notch {
+  width: 120px;
+  height: 24px;
+  background: #060b19;
+  border-radius: 0 0 14px 14px;
+  margin: 0 auto;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.pwa-status {
+  height: 38px;
+  background: rgba(3, 7, 18, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 24px 0;
+  font-size: 10px;
+  color: var(--t2);
+  flex-shrink: 0;
+  z-index: 9;
+}
+
+.pwa-head {
+  padding: 14px 18px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(6, 182, 212, 0.1));
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.pwa-app-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--t1);
+}
+
+.pwa-sub {
+  font-size: 10px;
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.pwa-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(2, 6, 23, 0.3);
+  flex-shrink: 0;
+}
+
+.pwa-tab {
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--t3);
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.pwa-tab:hover {
+  color: var(--t1);
+}
+
+.pwa-tab.active {
+  background: rgba(59, 130, 246, 0.2);
+  border-color: var(--blue-neon);
+  color: var(--t1);
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.2);
+}
+
+.pwa-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+}
+
+/* ── Chat ── */
+.chat-msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 180px;
+}
+
+.cmsg {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  animation: msgin .2s ease;
+}
+
+.cmsg.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  border-radius: 16px 16px 4px 16px;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.2);
+}
+
+.cmsg.ai {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 4px 16px 16px 16px;
+}
+
+.cmsg.typing {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+}
+
+.typing-dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.tdot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--t2);
+  animation: tdot 1.2s ease-in-out infinite;
+}
+
+.chat-row {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: rgba(3, 7, 18, 0.4);
+  flex-shrink: 0;
+}
+
+.chat-in {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 11.5px;
+  color: var(--t1);
+  outline: none;
+  font-family: inherit;
+}
+
+.chat-in:focus {
+  border-color: var(--blue-neon);
+}
+
+.send-btn {
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #fff;
+  transition: all 0.2s;
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.3);
+}
+
+.send-btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 12px rgba(37, 99, 235, 0.5);
+}
+
+.quick-chips {
+  padding: 6px 12px 10px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 4px 10px;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: 12px;
+  font-size: 9.5px;
+  color: var(--blue-neon);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.chip:hover {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: var(--blue-neon);
+  transform: translateY(-1px);
+}
+
+/* ── Push notification ── */
+.push-notif {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(239, 68, 68, 0.08));
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: var(--r12);
+  padding: 12px 14px;
+  margin: 8px 12px 0;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+/* ── Journey steps ── */
+.jstep {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.jstep:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  width: 2px;
+  height: calc(100% - 2px);
+  background: var(--border);
+}
+
+.jstep-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid var(--borderglow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.jstep-loc {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--t1);
+}
+
+.jstep-desc {
+  font-size: 10px;
+  color: var(--t2);
+  line-height: 1.5;
+  margin-top: 2px;
+}
+
+.jstep-tip {
+  font-size: 9.5px;
+  margin-top: 4px;
+  padding: 4px 8px;
+  background: rgba(16, 185, 129, 0.06);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+  border-radius: 6px;
+  color: var(--green-neon);
+}
+
+/* ── Eco ── */
+.eco-card {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(6, 182, 212, 0.04));
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.eco-score {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 34px;
+  color: var(--green-neon);
+  text-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+}
+
+/* ── Form inputs ── */
+.finput, .fsel {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border);
+  border-radius: var(--r8);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--t1);
+  outline: none;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.finput:focus, .fsel:focus {
+  border-color: var(--blue-neon);
+  background: rgba(59, 130, 246, 0.04);
+}
+
+/* ── Misc ── */
+.section-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.section-sub {
+  font-size: 12px;
+  color: var(--t3);
+  margin-bottom: 20px;
+}
+
+.highlight {
+  background: rgba(6, 182, 212, 0.08);
+  border: 1px solid rgba(6, 182, 212, 0.25);
+  color: var(--cyan);
+}
+
+.empty {
+  padding: 36px 20px;
+}
+
+.empty-icon {
+  font-size: 32px;
+}
+
+.chart-wrap {
+  position: relative;
+  height: 200px;
+}
+
+/* ── Stadium Seating-Bowl Radar Visualizer ── */
+.radar-svg {
+  width: 100%;
+  height: 100%;
+  max-width: 380px;
+  max-height: 380px;
+}
+
+.radar-sweep-line {
+  transform-origin: 200px 200px;
+  animation: radar-sweep 6s linear infinite;
+  stroke: rgba(6, 182, 212, 0.7);
+  filter: drop-shadow(0 0 6px rgba(6, 182, 212, 0.8));
+}
+
+@keyframes radar-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.radar-segment {
+  cursor: pointer;
+  stroke: rgba(143, 163, 174, 0.15);
+  stroke-width: 1.5;
+  transition: all 0.25s ease;
+}
+
+.radar-segment:hover {
+  filter: saturate(1.4) brightness(1.2);
+  stroke: var(--t1);
+}
+
+.radar-grid-circle {
+  fill: none;
+  stroke: var(--t3);
+  stroke-width: 1;
+  opacity: 0.15;
+  stroke-dasharray: 4 4;
+}
+
+.radar-text {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  fill: #111116;
+  text-shadow: none;
+  pointer-events: none;
+}
+
+/* ── Fan PWA Perforated Ticket-Stub Journey Cards ── */
+.ticket-stub {
+  background: var(--fan-card) !important;
+  color: var(--fan-navy) !important;
+  border: none !important;
+  border-radius: var(--r16);
+  position: relative;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: visible !important;
+}
+
+.ticket-stub.completed {
+  opacity: 0.7;
+  transform: scale(0.96) translateY(5px);
+  filter: grayscale(20%);
+}
+
+/* Perforation punch cuts */
+.ticket-stub::before, .ticket-stub::after {
+  content: '';
+  position: absolute;
+  top: 72%;
+  width: 18px;
+  height: 18px;
+  background: #060b19; /* Matches PWA device frame background */
+  border-radius: 50%;
+  z-index: 10;
+}
+.ticket-stub::before { left: -9px; }
+.ticket-stub::after { right: -9px; }
+
+/* Dotted perforation line */
+.ticket-perforation {
+  position: absolute;
+  top: 72%;
+  left: 12px;
+  right: 12px;
+  margin-top: 8px;
+  border-top: 2px dashed rgba(27, 42, 60, 0.18);
+  height: 0;
+  pointer-events: none;
+}
+
+.ticket-header {
+  padding: 16px 20px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(27, 42, 60, 0.08);
+}
+
+.ticket-body {
+  padding: 14px 20px 24px;
+}
+
+.ticket-footer {
+  padding: 12px 20px 16px;
+  background: rgba(22, 58, 64, 0.05);
+  border-radius: 0 0 var(--r16) var(--r16);
+}
+
+/* Pulsing Heartbeat Nudge Ring */
+.heartbeat-ring {
+  border: 2px solid var(--fan-gold);
+  background: transparent;
+  border-radius: 50%;
+  height: 50px;
+  width: 50px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulse-ring 1.5s cubic-bezier(0.215, 0.610, 0.355, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse-ring {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.8; }
+  80%, 100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+}
+
+/* Accessibility Waveform */
+.voice-waveform-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px;
+}
+
+.wave-bar {
+  width: 3px;
+  height: 4px;
+  background: var(--fan-gold);
+  border-radius: 2px;
+  transition: height 0.1s ease;
+}
+
+.wave-bar.active {
+  animation: wave-bounce 0.8s ease-in-out infinite alternate;
+}
+.wave-bar:nth-child(2) { animation-delay: 0.15s; }
+.wave-bar:nth-child(3) { animation-delay: 0.3s; }
+.wave-bar:nth-child(4) { animation-delay: 0.45s; }
+.wave-bar:nth-child(5) { animation-delay: 0.6s; }
+
+@keyframes wave-bounce {
+  0% { height: 4px; }
+  100% { height: 20px; }
+}
+
+/* ── PWA Light-on-Dark Legibility Overrides ── */
+.pwa-frame {
+  color: #e2e8f0 !important;
+}
+
+.pwa-frame label, .pwa-frame .flbl {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+  color: #94a3b8 !important;
+  margin-bottom: 5px;
+}
+
+.pwa-frame .pwa-app-name {
+  color: #ffffff !important;
+}
+
+.pwa-frame .cmsg.ai {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #f1f5f9 !important;
+}
+
+.pwa-frame .chip {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #e2e8f0 !important;
+}
+.pwa-frame .chip:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+.pwa-frame .chat-in {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+.pwa-frame .chat-in::placeholder {
+  color: #64748b !important;
+}
+
+.pwa-frame .pwa-tab {
+  color: #94a3b8 !important;
+}
+.pwa-frame .pwa-tab.active {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: var(--blue) !important;
+  color: #ffffff !important;
+}
+
+.pwa-frame .langbtn {
+  color: #94a3b8 !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.pwa-frame .langbtn.active {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-color: var(--blue) !important;
+}
+
+/* Form selects and inputs inside PWA */
+.pwa-frame .finput, .pwa-frame .fsel {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+.pwa-frame .finput:focus, .pwa-frame .fsel:focus {
+  border-color: var(--blue) !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Ensure the eco tab heading is white */
+#pwa-eco div[style*="color:var(--ink)"] {
+  color: #ffffff !important;
+}
+
+/* Ensure PWA suggestion box text is readable */
+.pwa-body div[style*="background:rgba(255,255,255,.03)"],
+.pwa-body div[style*="background:rgba(255,255,255,0.03)"] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #e2e8f0 !important;
+}
+
+/* Ensure ticket stub nested labels are legible */
+.ticket-stub .jstep-desc {
+  color: rgba(27, 42, 60, 0.85) !important;
+}
+.ticket-stub .jstep-loc {
+  color: var(--fan-navy) !important;
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<aside class="sidebar">
+  <div class="logo-area">
+    <div class="logo">⚽ PulseGuide</div>
+    <div class="logo-sub">FIFA World Cup 2026</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-sec">Views</div>
+    <button class="navbtn active" onclick="switchView('dashboard',this)" id="nav-dashboard">
+      <span class="ni">📡</span><span>Command Center</span>
+    </button>
+    <button class="navbtn" onclick="switchView('fan',this)" id="nav-fan">
+      <span class="ni">📱</span><span>Fan App</span>
+    </button>
+    <button class="navbtn" onclick="switchView('zones',this)" id="nav-zones">
+      <span class="ni">🗂️</span><span>Zone Status</span>
+    </button>
+
+    <div class="nav-sec">Scenarios</div>
+    <button class="navbtn active-sc" id="sc-pre-match"     onclick="setScenario('pre-match',this)"><span class="ni">⏱️</span><span>Pre-Match</span></button>
+    <button class="navbtn" id="sc-halftime-rush"           onclick="setScenario('halftime-rush',this)"><span class="ni">🔴</span><span>Halftime Rush</span></button>
+    <button class="navbtn" id="sc-post-match"              onclick="setScenario('post-match',this)"><span class="ni">🌊</span><span>Full-Time Surge</span></button>
+    <button class="navbtn" id="sc-after-nudge"             onclick="setScenario('after-nudge',this)"><span class="ni">✅</span><span>After Rerouting</span></button>
+    <button class="navbtn" id="sc-normal"                  onclick="setScenario('normal',this)"><span class="ni">🟢</span><span>Normal Ops</span></button>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="live-pill"><div class="dot"></div><span id="conn-status">Simulation Active</span></div>
+  </div>
+</aside>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<main class="main">
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title"><span>⚽</span><span id="view-label">Operator Command Center</span></div>
+      <div class="topbar-sub">MetLife Stadium · <span id="scenario-label">Pre-Match</span> · <span id="clock">--:--:--</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-stat">
+        <div class="topbar-stat-v" id="hdr-fans">0</div>
+        <div class="topbar-stat-l">Total Fans</div>
+      </div>
+      <div class="topbar-stat">
+        <div class="topbar-stat-v" style="color:var(--red)" id="hdr-critical">0</div>
+        <div class="topbar-stat-l">Critical Zones</div>
+      </div>
+      <div class="status-badge"><div class="dot"></div>LIVE</div>
+      <button onclick="toggleHighContrast()" style="margin-left: 12px; border-radius: 100px; padding: 6px 14px; background: rgba(0,0,0,0.03); color: var(--t2); font-size: 11px; font-weight: 700; border: 1px solid rgba(0,0,0,0.06); cursor: pointer; display: flex; align-items: center; gap: 4px; font-family: inherit;">🌓 Accessibility</button>
+    </div>
+  </header>
+
+  <div class="page">
+
+    <!-- ══════════ DASHBOARD VIEW ══════════ -->
+    <div class="view active" id="view-dashboard">
+
+      <!-- Scenario panel -->
+      <div class="card mb4">
+        <div class="ch">
+          <div class="ctitle"><span>🎮</span>Scenario Simulator — Demo Control Panel</div>
+          <span class="badge badge-b">HACKATHON DEMO</span>
+        </div>
+        <div class="cb">
+          <p style="font-size:12px;color:var(--t3);margin-bottom:13px">
+            Trigger matchday scenarios to demo the Predictive Crowd Digital Twin loop.
+            <strong style="color:var(--gold)"> Start with "Halftime Rush"</strong> — best showcases the predict→nudge→flatten effect.
+          </p>
+          <div class="scenario-grid">
+            <button class="sc-btn active" id="sb-pre-match"     onclick="setScenario('pre-match',this,'sb')"><div class="sc-icon">⏱️</div><div class="sc-label">Pre-Match</div><div class="sc-desc">45 min before kickoff</div></button>
+            <button class="sc-btn"        id="sb-halftime-rush"  onclick="setScenario('halftime-rush',this,'sb')"><div class="sc-icon">🔴</div><div class="sc-label">Halftime Rush</div><div class="sc-desc">Gate 4 bottleneck DEMO ★</div></button>
+            <button class="sc-btn"        id="sb-post-match"     onclick="setScenario('post-match',this,'sb')"><div class="sc-icon">🌊</div><div class="sc-label">Full-Time Surge</div><div class="sc-desc">Mass exit simulation</div></button>
+            <button class="sc-btn"        id="sb-after-nudge"    onclick="setScenario('after-nudge',this,'sb')"><div class="sc-icon">✅</div><div class="sc-label">After Rerouting</div><div class="sc-desc">Flattened curve state</div></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="g4 mb4">
+        <div class="card kpi">
+          <div class="kpi-head"><span class="kpi-lbl">Avg Occupancy</span><span class="kpi-icon">🏟️</span></div>
+          <div class="kpi-val" id="kpi-occ" style="color:var(--cyan)">--</div>
+          <div class="kpi-sub">across all zones</div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-head"><span class="kpi-lbl">Critical Zones</span><span class="kpi-icon">🔴</span></div>
+          <div class="kpi-val" id="kpi-crit" style="color:var(--red)">0</div>
+          <div class="kpi-sub">&gt;85% capacity</div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-head"><span class="kpi-lbl">Nudges Sent</span><span class="kpi-icon">📤</span></div>
+          <div class="kpi-val" id="kpi-nudge" style="color:var(--blue)">0</div>
+          <div class="kpi-sub">AI rerouting alerts</div>
+        </div>
+        <div class="card kpi">
+          <div class="kpi-head"><span class="kpi-lbl">Nudges Accepted</span><span class="kpi-icon">✅</span></div>
+          <div class="kpi-val" id="kpi-acc" style="color:var(--green)">0</div>
+          <div class="kpi-sub">fans rerouted</div>
+        </div>
+      </div>
+
+      <!-- Main grid -->
+      <div class="dl">
+        <!-- Left -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          <!-- Heatmap & Radar Visualizer Card -->
+          <div class="card">
+            <div class="ch">
+              <div class="ctitle"><span>📡</span>Live Digital Twin — metlife stadium</div>
+              <div style="display:flex;align-items:center;gap:12px">
+                <div class="live-pill"><div class="dot"></div>LIVE</div>
+                <!-- Visualizer Selector Tabs -->
+                <div class="ann-tabs" style="margin-bottom:0">
+                  <button class="ann-tab active" onclick="switchVisualizer('map',this)" id="vis-map-btn" style="padding:4px 10px; font-size:10.5px">🗺️ Map</button>
+                  <button class="ann-tab" onclick="switchVisualizer('radar',this)" id="vis-radar-btn" style="padding:4px 10px; font-size:10.5px">📡 Radar</button>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="pred-toggle" onclick="togglePredicted()">⚡ Current</button>
+                <button class="btn btn-ghost btn-sm" id="focus-btn" onclick="resetMapView()" title="Reset map view">🎯 Focus</button>
+              </div>
+            </div>
+            <div class="cb">
+              <div id="pred-banner" style="display:none;margin-bottom:10px;padding:7px 12px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.25);border-radius:8px;font-size:11px;color:#a78bfa">
+                🔮 Showing <strong>20-minute predicted</strong> crowd density — proactive view
+              </div>
+              
+              <!-- 1. Free OpenStreetMap via Leaflet.js -->
+              <div id="map-view-container" style="position:relative;border-radius:12px;overflow:hidden">
+                <div id="stadium-map" style="width:100%;height:420px;border-radius:12px;z-index:1"></div>
+                <!-- Map overlay legend -->
+                <div style="position:absolute;bottom:12px;left:12px;z-index:1000;background:rgba(5,11,20,.92);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 14px;font-size:11px;backdrop-filter:blur(10px)">
+                  <div style="font-weight:700;margin-bottom:6px;color:#f0f6ff">Crowd Density</div>
+                  <div style="display:flex;flex-direction:column;gap:4px">
+                    <div style="display:flex;align-items:center;gap:7px"><span style="width:12px;height:12px;border-radius:50%;background:#1E7F4C;display:inline-block"></span><span style="color:#8FA3AE">&lt;50% — Normal</span></div>
+                    <div style="display:flex;align-items:center;gap:7px"><span style="width:12px;height:12px;border-radius:50%;background:#f59e0b;display:inline-block"></span><span style="color:#8FA3AE">50–70% — Busy</span></div>
+                    <div style="display:flex;align-items:center;gap:7px"><span style="width:12px;height:12px;border-radius:50%;background:#F2A93B;display:inline-block"></span><span style="color:#8FA3AE">70–85% — High</span></div>
+                    <div style="display:flex;align-items:center;gap:7px"><span style="width:12px;height:12px;border-radius:50%;background:#E4483D;display:inline-block;animation:blink 1s infinite"></span><span style="color:#8FA3AE">&gt;85% — Critical</span></div>
+                  </div>
+                </div>
+                <div style="position:absolute;top:12px;right:12px;z-index:1000;background:rgba(5,11,20,.85);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:6px 10px;font-size:10px;color:#8FA3AE">
+                  🗺️ OpenStreetMap · Free · No API Key
+                </div>
+              </div>
+
+              <!-- 2. Polar Seating Bowl Radar Visualizer -->
+              <div id="radar-view-container" style="display:none; position:relative; width:100%; height:420px; border-radius:12px; overflow:hidden; background: #f7faf8; border: 1px solid var(--border); align-items: center; justify-content: center;">
+                <svg id="radar-svg-elem" class="radar-svg" viewBox="0 0 400 400">
+                  <!-- Definitions for sweep gradients -->
+                  <defs>
+                    <linearGradient id="sweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="rgba(6, 182, 212, 0.7)" stop-opacity="1" />
+                      <stop offset="60%" stop-color="rgba(6, 182, 212, 0.15)" stop-opacity="0.2" />
+                      <stop offset="100%" stop-color="rgba(6, 182, 212, 0)" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  
+                  <!-- Grid Rings -->
+                  <circle cx="200" cy="200" r="160" class="radar-grid-circle" />
+                  <circle cx="200" cy="200" r="115" class="radar-grid-circle" />
+                  <circle cx="200" cy="200" r="65" class="radar-grid-circle" />
+                  
+                  <!-- Segment Paths injected dynamically by JS -->
+                  <g id="radar-segments-group"></g>
+                  
+                  <!-- Center Seating Field / Pitch outline -->
+                  <rect x="180" y="165" width="40" height="70" rx="3" fill="rgba(30,127,76,0.15)" stroke="rgba(30,127,76,0.4)" stroke-width="1.5" style="transform-origin: 200px 200px; transform: rotate(45deg);" />
+                  <ellipse cx="200" cy="200" rx="12" ry="12" fill="none" stroke="rgba(30,127,76,0.3)" stroke-width="1" />
+                  <line x1="172" y1="200" x2="228" y2="200" stroke="rgba(30,127,76,0.3)" stroke-width="1" style="transform-origin: 200px 200px; transform: rotate(45deg);" />
+                  
+                  <!-- Sweeping radar sector (cone + line) -->
+                  <path d="M 200 200 L 200 40 A 160 160 0 0 1 313 87 Z" fill="url(#sweepGrad)" class="radar-sweep-line" style="pointer-events:none;" />
+                  <line x1="200" y1="200" x2="200" y2="40" class="radar-sweep-line" stroke-width="2" style="pointer-events:none;" />
+                </svg>
+                
+                <!-- Radar overlay details -->
+                <div style="position:absolute; bottom:12px; left:12px; z-index:10; background:rgba(5,11,20,.92); border:1px solid rgba(255,255,255,.1); border-radius:10px; padding:10px 14px; font-size:11px; backdrop-filter:blur(10px)">
+                  <div style="font-weight:700; margin-bottom:4px; color:#F5F7F5; font-family:'Space Grotesk',sans-serif">📡 Polar Radar Bowl</div>
+                  <div style="color:#8FA3AE; font-size:9.5px">Concentric rings (Concourses) & radial wedges (Gates)</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Flatten curve chart -->
+          <div class="card">
+            <div class="ch">
+              <div class="ctitle"><span>📉</span>Flatten-the-Curve: Gate 4</div>
+              <div class="highlight">AI Nudging Active</div>
+            </div>
+            <div class="cb">
+              <p style="font-size:11px;color:var(--t3);margin-bottom:10px">🔴 Projected without rerouting &nbsp;|&nbsp; 🟢 Actual after fans accept AI nudges</p>
+              <div class="chart-wrap"><canvas id="flatten-chart"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Bar chart -->
+          <div class="card">
+            <div class="ch"><div class="ctitle"><span>📊</span>All Zones — Current vs Predicted</div></div>
+            <div class="cb"><div class="chart-wrap"><canvas id="density-chart"></canvas></div></div>
+          </div>
+        </div>
+
+        <!-- Right -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          <!-- Briefings -->
+          <div class="card">
+            <div class="ch">
+              <div class="ctitle"><span>🤖</span>AI Operator Briefings</div>
+              <div class="live-pill"><div class="dot"></div>AUTO</div>
+            </div>
+            <div class="cb scroll mh400" id="briefing-feed">
+              <div class="empty"><span class="empty-icon">📋</span>Starting simulation…</div>
+            </div>
+          </div>
+
+          <!-- Announcements -->
+          <div class="card">
+            <div class="ch"><div class="ctitle"><span>📢</span>PA / SMS Announcements</div></div>
+            <div class="cb">
+              <div class="ann-tabs" id="ann-topics">
+                <button class="ann-tab active" onclick="setAnnTopic('crowd',this)">🚶 Crowd</button>
+                <button class="ann-tab" onclick="setAnnTopic('weather',this)">🌧️ Weather</button>
+                <button class="ann-tab" onclick="setAnnTopic('transit',this)">🚌 Transit</button>
+                <button class="ann-tab" onclick="setAnnTopic('accessibility',this)">♿ Access</button>
+              </div>
+              <div class="mb3">
+                <label class="flbl">Language</label>
+                <div class="langs" id="ann-langs">
+                  <button class="langbtn active" onclick="setAnnLang('en',this)">🇺🇸 EN</button>
+                  <button class="langbtn" onclick="setAnnLang('es',this)">🇪🇸 ES</button>
+                  <button class="langbtn" onclick="setAnnLang('pt',this)">🇧🇷 PT</button>
+                  <button class="langbtn" onclick="setAnnLang('fr',this)">🇫🇷 FR</button>
+                  <button class="langbtn" onclick="setAnnLang('ar',this)">🇸🇦 AR</button>
+                  <button class="langbtn" onclick="setAnnLang('zh',this)">🇨🇳 ZH</button>
+                </div>
+              </div>
+              <button class="btn btn-purple w100 mb3" onclick="generateAnnouncement()">✨ Generate AI Announcement</button>
+              <div class="ann-out" id="ann-output">Click above to generate a multilingual PA announcement…</div>
+            </div>
+          </div>
+
+          <!-- Incident Triage -->
+          <div class="card">
+            <div class="ch"><div class="ctitle"><span>🚨</span>Incident Triage AI</div></div>
+            <div class="cb">
+              <textarea class="tri-input" id="incident-input" rows="3"
+                placeholder="Describe the incident… e.g. 'Fan collapsed near Gate 2 food stall, not responding'"></textarea>
+              <button class="btn btn-red w100 mt2" onclick="triageIncident()">🔍 Triage Incident</button>
+              <div id="triage-result"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /dashboard -->
+
+    <!-- ══════════ FAN APP VIEW ══════════ -->
+    <div class="view" id="view-fan">
+      <div class="fan-layout">
+        <div>
+          <div class="section-title">Fan Experience Intelligence</div>
+          <div class="section-sub">Predictive nudges, multilingual AI assistant, journey planning & eco tracker</div>
+
+          <!-- Active nudges -->
+          <div class="card mb4">
+            <div class="ch">
+              <div class="ctitle"><span>📤</span>Active Proactive Nudges</div>
+              <span class="badge badge-b" id="nudge-count-badge">0 sent</span>
+            </div>
+            <div class="cb scroll mh300" id="nudge-feed">
+              <div class="empty"><span class="empty-icon">💤</span>No active nudges — trigger <strong>Halftime Rush</strong> to see rerouting</div>
+            </div>
+          </div>
+
+          <!-- Impact stats -->
+          <div class="card">
+            <div class="ch"><div class="ctitle"><span>📉</span>Rerouting Impact</div></div>
+            <div class="cb">
+              <div class="g3">
+                <div class="card kpi" style="padding:13px 15px">
+                  <div class="kpi-lbl">Nudges Sent</div>
+                  <div class="kpi-val" id="fn-sent" style="font-size:22px;color:var(--blue)">0</div>
+                </div>
+                <div class="card kpi" style="padding:13px 15px">
+                  <div class="kpi-lbl">Accepted</div>
+                  <div class="kpi-val" id="fn-acc" style="font-size:22px;color:var(--green)">0</div>
+                </div>
+                <div class="card kpi" style="padding:13px 15px">
+                  <div class="kpi-lbl">Accept Rate</div>
+                  <div class="kpi-val" id="fn-rate" style="font-size:22px;color:var(--gold)">0%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PWA Device -->
+        <div style="position:sticky;top:70px">
+          <div class="pwa-frame">
+            <div class="pwa-notch"></div>
+            <div class="pwa-status">
+              <span>9:41</span><span>⚽ PulseGuide</span><span>📶🔋</span>
+            </div>
+            <div class="pwa-head">
+              <div class="pwa-app-name">⚽ PulseGuide</div>
+              <div class="pwa-sub">MetLife Stadium · FIFA WC 2026</div>
+              <div style="margin-top:8px">
+                <div class="langs">
+                  <button class="langbtn active" onclick="setFanLang('en',this)">🇺🇸 EN</button>
+                  <button class="langbtn" onclick="setFanLang('es',this)">🇪🇸 ES</button>
+                  <button class="langbtn" onclick="setFanLang('pt',this)">🇧🇷 PT</button>
+                  <button class="langbtn" onclick="setFanLang('fr',this)">🇫🇷 FR</button>
+                  <button class="langbtn" onclick="setFanLang('ar',this)">🇸🇦 AR</button>
+                  <button class="langbtn" onclick="setFanLang('zh',this)">🇨🇳 ZH</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Nudge alerts injected here -->
+            <div id="pwa-nudge-area"></div>
+
+            <div class="pwa-tabs">
+              <button class="pwa-tab active" onclick="setPwaTab('chat',this)">💬 Ask AI</button>
+              <button class="pwa-tab" onclick="setPwaTab('journey',this)">🗺️ Journey</button>
+              <button class="pwa-tab" onclick="setPwaTab('eco',this)">🌱 Eco</button>
+            </div>
+
+            <!-- Chat tab -->
+            <div id="pwa-chat" class="pwa-body">
+              <div class="chat-msgs" id="chat-msgs">
+                <div class="cmsg ai">👋 Welcome to PulseGuide! Your AI stadium companion for FIFA World Cup 2026 at MetLife Stadium. Ask me anything about navigation, food, transit or accessibility!</div>
+              </div>
+              <div class="quick-chips" id="quick-chips">
+                <button class="chip" onclick="quickChat(this.textContent)">🥙 Halal food?</button>
+                <button class="chip" onclick="quickChat(this.textContent)">🚂 Next train?</button>
+                <button class="chip" onclick="quickChat(this.textContent)">♿ Wheelchair access?</button>
+                <button class="chip" onclick="quickChat(this.textContent)">🚪 Where is Gate 2?</button>
+              </div>
+              <div class="chat-row" style="display:flex; flex-direction:column; gap:6px;">
+                <!-- Voice assistant visual waveform state -->
+                <div id="pwa-voice-waveform" class="voice-waveform-container" style="display:none;">
+                  <span style="font-size:9.5px; color:var(--cyan); font-family:'Space Grotesk',sans-serif; margin-right:4px;">LISTENING:</span>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                  <div class="wave-bar"></div>
+                </div>
+                <div style="display:flex; width:100%; gap:7px; align-items:center;">
+                  <button onclick="toggleVoiceAssistant(this)" style="background:var(--fan-gold); color:var(--fan-navy); border-radius:50%; width:34px; height:34px; border:none; display:flex; align-items:center; justify-content:center; font-size:14px; cursor:pointer; flex-shrink:0;" title="Toggle voice input" id="voice-toggle-btn">🎤</button>
+                  <input class="chat-in" id="chat-input" placeholder="Ask me anything or speak…" onkeydown="if(event.key==='Enter')sendChat()"/>
+                  <button class="send-btn" onclick="sendChat()">➤</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Journey tab -->
+            <div id="pwa-journey" class="pwa-body" style="display:none">
+              <div id="journey-form">
+                <div style="font-size:12px;font-weight:700;margin-bottom:10px">🗺️ Smart Journey Planner</div>
+                <div class="mb3">
+                  <label class="flbl">Starting Point</label>
+                  <select class="fsel" id="j-start" style="font-size:11px">
+                    <option value="">Select starting point…</option>
+                    <option value="transit">Transit Hub (Train / Bus)</option>
+                    <option value="parking-a">Parking Lot A</option>
+                    <option value="parking-b">Parking Lot B</option>
+                    <option value="hotel">Hotel Shuttle Drop-off</option>
+                    <option value="rideshare">Rideshare Drop-off</option>
+                  </select>
+                </div>
+                <div class="mb3">
+                  <label class="flbl">Your Seat Section</label>
+                  <input class="finput" id="j-seat" placeholder="e.g. 314, 102, C7" style="font-size:11px"/>
+                </div>
+                <div class="mb3">
+                  <label class="flbl">Mobility Profile</label>
+                  <select class="fsel" id="j-mobility" style="font-size:11px">
+                    <option value="standard">Standard (Walking)</option>
+                    <option value="wheelchair">♿ Wheelchair User</option>
+                    <option value="elderly">👴 Elderly / Limited Mobility</option>
+                    <option value="stroller">🍼 Parent with Stroller</option>
+                  </select>
+                </div>
+                <button class="btn btn-blue w100" onclick="planJourney()">🗺️ Plan My Journey</button>
+              </div>
+              <div id="journey-result" style="display:none"></div>
+            </div>
+
+            <!-- Eco tab -->
+            <div id="pwa-eco" class="pwa-body" style="display:none">
+              <div style="font-size:12.5px;font-weight:700;margin-bottom:10px;color:var(--ink);font-family:'Space Grotesk',sans-serif;">🌱 SUSTAINABILITY & COMMUNITY</div>
+              
+              <!-- Overlapping circular avatar stack -->
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px; background:rgba(0,0,0,0.015); padding:8px 12px; border-radius:12px; border:1px solid rgba(0,0,0,0.02);">
+                <div style="display:flex; position:relative; width:65px; height:24px; flex-shrink:0;">
+                  <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" style="width:24px; height:24px; border-radius:50%; border:2px solid #ffffff; position:absolute; left:0; z-index:4;" />
+                  <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80" style="width:24px; height:24px; border-radius:50%; border:2px solid #ffffff; position:absolute; left:14px; z-index:3;" />
+                  <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80" style="width:24px; height:24px; border-radius:50%; border:2px solid #ffffff; position:absolute; left:28px; z-index:2;" />
+                  <div style="width:24px; height:24px; border-radius:50%; background:#161616; color:#ffffff; font-size:8px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid #ffffff; position:absolute; left:42px; z-index:1;">+800</div>
+                </div>
+                <div style="font-size:10px; color:var(--charcoal); font-weight:600; line-height:1.2;">
+                  Join 800+ volunteers on shift &amp; 12.4k check-ins near you
+                </div>
+              </div>
+
+              <!-- Bento card holding Sustainability Donut Arc -->
+              <div class="card" style="padding:16px 20px; background:#ffffff; box-shadow:0 6px 20px rgba(0,0,0,0.02); margin-bottom:12px; border-radius: 20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <!-- Left: Score description -->
+                  <div>
+                    <div style="font-size:9.5px;color:var(--muted-grey);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.5px;">Eco Impact</div>
+                    <div style="font-size:15px;font-weight:700;color:var(--ink);" id="eco-badge">🥇 Eco Champion</div>
+                    <div style="font-size:10px;color:var(--muted-grey);margin-top:4px;">Carbon footprint: <strong id="eco-carbon" style="color:var(--green)">1.8 kg</strong> CO₂</div>
+                  </div>
+                  <!-- Right: Arc Gauge -->
+                  <div style="width:90px; height:60px; flex-shrink:0;">
+                    <svg viewBox="0 0 100 60" style="width:100%; height:auto;">
+                      <!-- Background track -->
+                      <path d="M 15 50 A 35 35 0 1 1 85 50" fill="none" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round" />
+                      <!-- Fill track -->
+                      <path d="M 15 50 A 35 35 0 1 1 85 50" fill="none" stroke="var(--green)" stroke-width="8" stroke-linecap="round" stroke-dasharray="110" stroke-dashoffset="10" id="eco-arc-fill" style="transition: stroke-dashoffset 0.8s ease;" />
+                      <!-- Text inside -->
+                      <text x="50" y="45" text-anchor="middle" font-family="Instrument Sans" font-size="16" font-weight="800" fill="var(--ink)" id="eco-score-text">92</text>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <div class="mb3">
+                <label class="flbl">Your Transport Mode</label>
+                <div class="langs">
+                  <button class="langbtn active" onclick="setEco('transit',this)">🚂 Transit</button>
+                  <button class="langbtn" onclick="setEco('carpool',this)">🚗 Carpool</button>
+                  <button class="langbtn" onclick="setEco('drive',this)">🚙 Solo Drive</button>
+                </div>
+              </div>
+              <div style="background:rgba(255,255,255,.03);border-radius:10px;padding:11px;font-size:11px;margin-bottom:12px">
+                <div style="font-weight:700;margin-bottom:5px">🤖 AI Suggestion</div>
+                <div style="color:var(--t2);line-height:1.6" id="eco-tip">🌟 You're in the top 12% of eco-friendly fans today. Your transit choice saved 7.8 kg CO₂ vs driving solo. You've earned the 'Eco Champion' badge! 🏆</div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+                <div style="padding:9px 11px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15);border-radius:9px;text-align:center"><div style="font-size:16px">♻️</div><div style="font-size:13px;font-weight:800;color:var(--green);margin-top:3px">68%</div><div style="font-size:9px;color:var(--t3)">Waste diverted</div></div>
+                <div style="padding:9px 11px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15);border-radius:9px;text-align:center"><div style="font-size:16px">☀️</div><div style="font-size:13px;font-weight:800;color:var(--green);margin-top:3px">42%</div><div style="font-size:9px;color:var(--t3)">Solar energy</div></div>
+                <div style="padding:9px 11px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15);border-radius:9px;text-align:center"><div style="font-size:16px">🚌</div><div style="font-size:13px;font-weight:800;color:var(--green);margin-top:3px">54k</div><div style="font-size:9px;color:var(--t3)">Fans on transit</div></div>
+                <div style="padding:9px 11px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15);border-radius:9px;text-align:center"><div style="font-size:16px">🌱</div><div style="font-size:13px;font-weight:800;color:var(--green);margin-top:3px">12.4 t</div><div style="font-size:9px;color:var(--t3)">CO₂ offset today</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /fan -->
+
+    <!-- ══════════ ZONES VIEW ══════════ -->
+    <div class="view" id="view-zones">
+      <div class="section-title">🗂️ Zone Status Overview</div>
+      <div class="section-sub">All stadium zones with current & 20-minute predicted density</div>
+      <div class="g2">
+        <div class="card">
+          <div class="ch"><div class="ctitle"><span>📋</span>Zone Status</div></div>
+          <div class="cb scroll mh400" id="zone-list"></div>
+        </div>
+        <div class="card">
+          <div class="ch"><div class="ctitle"><span>📊</span>Density Chart</div></div>
+          <div class="cb"><div style="height:380px"><canvas id="zones-chart"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page -->
+</main>
+</div><!-- /layout -->
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  STADIUM CONFIG
+// ═══════════════════════════════════════════════════════════
+const ZONE_CFG = {
+  'gate-1':      {name:'Gate 1 – North Entry',type:'gate',    capacity:8000,  cx:290,cy:55,  r:34},
+  'gate-2':      {name:'Gate 2 – East Entry', type:'gate',    capacity:8000,  cx:515,cy:225, r:34},
+  'gate-3':      {name:'Gate 3 – South Entry',type:'gate',    capacity:8000,  cx:290,cy:395, r:34},
+  'gate-4':      {name:'Gate 4 – West Entry', type:'gate',    capacity:8000,  cx:65, cy:225, r:34},
+  'concourse-a': {name:'Concourse A – NW',    type:'concourse',capacity:12000,cx:175,cy:150, r:40},
+  'concourse-b': {name:'Concourse B – NE',    type:'concourse',capacity:12000,cx:405,cy:150, r:40},
+  'concourse-c': {name:'Concourse C – SE',    type:'concourse',capacity:12000,cx:405,cy:300, r:40},
+  'concourse-d': {name:'Concourse D – SW',    type:'concourse',capacity:12000,cx:175,cy:300, r:40},
+  'transit-hub': {name:'Transit Hub',         type:'transit', capacity:5000,  cx:290,cy:480, r:34},
+  'parking-lot': {name:'Parking Lots A–D',    type:'parking', capacity:10000, cx:110,cy:480, r:28},
+};
+
+const EDGES=[
+  ['gate-1','concourse-a'],['gate-1','concourse-b'],
+  ['gate-2','concourse-b'],['gate-2','concourse-c'],
+  ['gate-3','concourse-c'],['gate-3','concourse-d'],
+  ['gate-4','concourse-a'],['gate-4','concourse-d'],
+  ['concourse-a','concourse-b'],['concourse-b','concourse-c'],
+  ['concourse-c','concourse-d'],['concourse-d','concourse-a'],
+  ['transit-hub','gate-1'],['transit-hub','gate-3'],
+  ['parking-lot','gate-4'],['parking-lot','gate-3'],
+];
+
+const SCENARIOS={
+  'pre-match':{
+    label:'Pre-Match (45 min before kickoff)',
+    densities:{'gate-1':.45,'gate-2':.50,'gate-3':.40,'gate-4':.58,'concourse-a':.35,'concourse-b':.40,'concourse-c':.30,'concourse-d':.48,'transit-hub':.55,'parking-lot':.62},
+    scanRates:{'gate-1':12,'gate-2':15,'gate-3':10,'gate-4':17,'concourse-a':8,'concourse-b':10,'concourse-c':7,'concourse-d':12,'transit-hub':20,'parking-lot':24}
+  },
+  'halftime-rush':{
+    label:'Halftime Rush – Gate 4 Bottleneck',
+    densities:{'gate-1':.55,'gate-2':.44,'gate-3':.50,'gate-4':.92,'concourse-a':.76,'concourse-b':.55,'concourse-c':.60,'concourse-d':.89,'transit-hub':.70,'parking-lot':.45},
+    scanRates:{'gate-1':8,'gate-2':5,'gate-3':6,'gate-4':30,'concourse-a':22,'concourse-b':10,'concourse-c':12,'concourse-d':26,'transit-hub':32,'parking-lot':12}
+  },
+  'post-match':{
+    label:'Full-Time Surge – Mass Exit',
+    densities:{'gate-1':.82,'gate-2':.78,'gate-3':.85,'gate-4':.95,'concourse-a':.90,'concourse-b':.84,'concourse-c':.88,'concourse-d':.93,'transit-hub':.95,'parking-lot':.88},
+    scanRates:{'gate-1':25,'gate-2':22,'gate-3':28,'gate-4':36,'concourse-a':30,'concourse-b':28,'concourse-c':32,'concourse-d':38,'transit-hub':46,'parking-lot':40}
+  },
+  'after-nudge':{
+    label:'After AI Rerouting – Flattened Curve',
+    densities:{'gate-1':.70,'gate-2':.66,'gate-3':.63,'gate-4':.60,'concourse-a':.56,'concourse-b':.58,'concourse-c':.53,'concourse-d':.58,'transit-hub':.68,'parking-lot':.44},
+    scanRates:{'gate-1':18,'gate-2':15,'gate-3':14,'gate-4':15,'concourse-a':14,'concourse-b':13,'concourse-c':12,'concourse-d':14,'transit-hub':28,'parking-lot':11}
+  },
+  'normal':{
+    label:'Normal Operations – Baseline',
+    densities:{'gate-1':.30,'gate-2':.25,'gate-3':.20,'gate-4':.32,'concourse-a':.24,'concourse-b':.20,'concourse-c':.18,'concourse-d':.27,'transit-hub':.30,'parking-lot':.38},
+    scanRates:{'gate-1':5,'gate-2':4,'gate-3':3,'gate-4':6,'concourse-a':4,'concourse-b':3,'concourse-c':3,'concourse-d':5,'transit-hub':8,'parking-lot':10}
+  }
+};
+
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+let STATE = {
+  scenario:'pre-match',
+  tickCount:0,
+  nudgesSent:0,
+  nudgesAccepted:0,
+  activeNudges:[],
+  briefings:[],
+  zones:{},
+};
+
+// Init zones
+Object.keys(ZONE_CFG).forEach(id=>{
+  STATE.zones[id]={id,currentOccupancy:.3,predictedOccupancy:.35,scanRate:5,waitTime:6,status:'normal'};
+});
+
+// ═══════════════════════════════════════════════════════════
+//  COLOUR UTILS
+// ═══════════════════════════════════════════════════════════
+function dColor(d){
+  if(d>=.85)return'#ef4444';
+  if(d>=.70)return'#f97316';
+  if(d>=.50)return'#f59e0b';
+  return'#10b981';
+}
+function barClass(pct){
+  if(pct>=85)return'red';if(pct>=70)return'orange';if(pct>=50)return'yellow';return'green';
+}
+function statusOf(d){return d>=.85?'critical':d>=.65?'busy':'normal'}
+
+// ═══════════════════════════════════════════════════════════
+//  SIMULATION TICK
+// ═══════════════════════════════════════════════════════════
+function tick(){
+  const sc=SCENARIOS[STATE.scenario]||SCENARIOS['normal'];
+  STATE.tickCount++;
+  Object.keys(ZONE_CFG).forEach(id=>{
+    const target=sc.densities[id]||.3;
+    const cur=STATE.zones[id].currentOccupancy;
+    const noise=(Math.random()-.5)*.03;
+    const drift=(target-cur)*.10;
+    const neo=Math.max(0,Math.min(1,cur+drift+noise));
+    const sr=Math.max(0,Math.round((sc.scanRates[id]||5)+(Math.random()-.5)*4));
+    // simple linear projection
+    const type=ZONE_CFG[id].type;
+    let g=0;
+    if(type==='gate')g=sr>20?.12:sr>10?.05:-.03;
+    else if(type==='concourse')g=neo>.7?.07:neo>.5?.03:-.01;
+    else if(type==='transit')g=STATE.scenario==='post-match'?.14:.02;
+    else g=-.02;
+    const pred=Math.max(0,Math.min(1,neo+g+(Math.random()-.5)*.03));
+    STATE.zones[id]={...STATE.zones[id],currentOccupancy:+neo.toFixed(3),predictedOccupancy:+pred.toFixed(3),scanRate:sr,waitTime:Math.round(sr*1.2),status:statusOf(neo)};
+  });
+
+  // Briefings every 5 ticks
+  if(STATE.tickCount%5===0){
+    const b=buildBriefing();
+    STATE.briefings.unshift({...b,id:'b'+Date.now(),timestamp:new Date().toISOString()});
+    if(STATE.briefings.length>8)STATE.briefings.pop();
+  }
+
+  // Nudges every 8 ticks
+  if(STATE.tickCount%8===0){
+    const critGates=Object.values(STATE.zones).filter(z=>ZONE_CFG[z.id]?.type==='gate'&&z.predictedOccupancy>.78);
+    critGates.forEach(z=>{
+      ['en','es','pt','fr'].forEach(lang=>{
+        const n=buildNudge(z.id,lang);
+        if(n){STATE.activeNudges.unshift(n);STATE.nudgesSent++;}
+      });
+    });
+    if(STATE.activeNudges.length>20)STATE.activeNudges=STATE.activeNudges.slice(0,20);
+  }
+
+  render();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  BRIEFING GENERATOR (Mock AI)
+// ═══════════════════════════════════════════════════════════
+function buildBriefing(){
+  const crits=Object.values(STATE.zones).filter(z=>z.currentOccupancy>.82).sort((a,b)=>b.predictedOccupancy-a.predictedOccupancy);
+  const busy=Object.values(STATE.zones).filter(z=>z.currentOccupancy>.58&&z.currentOccupancy<=.82);
+  const t=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+
+  if(!crits.length&&!busy.length){
+    return{severity:'normal',title:'✅ All Clear — Normal Operations',
+      summary:`[${t}] Stadium operations running smoothly. All zones within comfortable capacity limits. No immediate interventions required.`,
+      actions:['Maintain standard volunteer rotations','Monitor transit hub for incoming surge','Ensure concession restocking is on schedule']};
+  }
+  const p=crits[0]||busy[0];
+  const cfg=ZONE_CFG[p.id];
+  const pct=Math.round(p.currentOccupancy*100);
+  const pr=Math.round(p.predictedOccupancy*100);
+  const sev=pct>=88?'critical':pct>=68?'warning':'moderate';
+  const icon=sev==='critical'?'🔴':sev==='warning'?'🟠':'🟡';
+  const acts=[];
+  if(p.id.startsWith('gate')){acts.push(`Open overflow queue lane B at ${cfg.name}`,`Dispatch 2 volunteers to ${cfg.name} for crowd control`,`Activate PA: redirect fans to adjacent gates`,`Hold next bus departures 5 min at transit hub`);}
+  else if(p.id.startsWith('concourse')){acts.push(`Deploy 3 volunteers to ${cfg.name}`,`Open secondary concourse access points`,`Notify concession staff to accelerate service`);}
+  else{acts.push(`Increase transit frequency`,`Coordinate parking marshals for faster flow`);}
+  return{severity:sev,
+    title:`${icon} ${sev.toUpperCase()}: ${cfg.name} Approaching Capacity`,
+    summary:`[${t}] ${cfg.name} at ${pct}% capacity. AI forecasts ${pr}% in 15-20 min based on current scan rates and ${STATE.scenario==='halftime-rush'?'halftime concession patterns':'current flow trends'}. ${crits.length>1?crits.length-1+' additional zones also flagged.':''} Immediate action recommended.`,
+    actions:acts};
+}
+
+// ═══════════════════════════════════════════════════════════
+//  NUDGE GENERATOR (Mock AI multilingual)
+// ═══════════════════════════════════════════════════════════
+const NUDGE_TMPL={
+  en:(z,alt,t)=>`⚠️ ${z} is getting crowded (${Math.round(STATE.zones[z]?.currentOccupancy*100||0)}% full). Our AI recommends using ${alt} — saves you ~${t} minutes!`,
+  es:(z,alt,t)=>`⚠️ ${z} está congestionada. Te recomendamos usar ${alt} — ahorrarás ~${t} minutos.`,
+  pt:(z,alt,t)=>`⚠️ ${z} está ficando cheio. Recomendamos usar ${alt} — economize ~${t} minutos.`,
+  fr:(z,alt,t)=>`⚠️ ${z} est très fréquenté. Nous recommandons ${alt} — économisez ~${t} minutes.`,
+  ar:(z,alt,t)=>`⚠️ ${z} مزدحم. ننصح باستخدام ${alt} — وفر ~${t} دقيقة.`,
+  zh:(z,alt,t)=>`⚠️ ${z}拥挤。建议使用${alt}，节省约${t}分钟。`,
+};
+function buildNudge(zoneId,lang){
+  const alts=Object.values(STATE.zones).filter(z=>ZONE_CFG[z.id]?.type==='gate'&&z.id!==zoneId&&z.currentOccupancy<.65).sort((a,b)=>a.currentOccupancy-b.currentOccupancy);
+  if(!alts.length)return null;
+  const alt=alts[0];
+  const ts=Math.floor(Math.random()*8+8);
+  const fn=NUDGE_TMPL[lang]||NUDGE_TMPL.en;
+  return{id:'n'+Date.now()+lang,timestamp:new Date().toISOString(),fromZone:zoneId,toZone:alt.id,
+    fromName:ZONE_CFG[zoneId]?.name.split('–')[0].trim(),toName:ZONE_CFG[alt.id]?.name.split('–')[0].trim(),
+    message:fn(ZONE_CFG[zoneId]?.name.split('–')[0].trim(),ZONE_CFG[alt.id]?.name.split('–')[0].trim(),ts),
+    timeSaved:ts,language:lang};
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TRIAGE (Mock AI)
+// ═══════════════════════════════════════════════════════════
+function triageText(txt){
+  const t=txt.toLowerCase();
+  if(/medical|injur|hurt|fall|chest|breath|collaps|blood|unconscious|pain|ambu|faint|diz/i.test(t))
+    return{sev:'high',icon:'🔴',type:'Medical Emergency',resources:['Medical Team – Section 4','Nearest AED (Gate 2 Corridor)','Security backup'],time:'2-4 min',analysis:'Medical emergency classified as HIGH severity. Nearest medical team and AED dispatched. All adjacent staff alerted.',dispatch:`DISPATCH — MEDICAL EMERGENCY | Severity: HIGH | ${new Date().toLocaleTimeString()} | Medical Team Section 4 to respond immediately. Estimated 2-4 min. Incident: "${txt.slice(0,80)}"`};
+  if(/fight|assault|threat|aggress|security|violence|drunk|hostile/i.test(t))
+    return{sev:'high',icon:'🔴',type:'Security Incident',resources:['Security Unit Alpha','Police Liaison Officer','Medical standby'],time:'3-5 min',analysis:'Security incident classified as HIGH severity. Alpha unit and police liaison responding.',dispatch:`DISPATCH — SECURITY INCIDENT | Severity: HIGH | ${new Date().toLocaleTimeString()} | Security Unit Alpha to respond. Incident: "${txt.slice(0,80)}"`};
+  if(/fire|smoke|evacuat|explosion|bomb|alarm/i.test(t))
+    return{sev:'critical',icon:'🚨',type:'Emergency Evacuation',resources:['Fire Safety Team','All Security Units','Medical Teams','PA Override'],time:'IMMEDIATE',analysis:'Critical evacuation scenario. All units deploying. PA override activated.',dispatch:`DISPATCH — EVACUATION | Severity: CRITICAL | ${new Date().toLocaleTimeString()} | All units respond IMMEDIATELY. Incident: "${txt.slice(0,80)}"`};
+  if(/miss|lost|child|kid|wheelchair|stuck|elevator|disabled/i.test(t))
+    return{sev:'medium',icon:'🟠',type:'Accessibility Assistance',resources:['Accessibility Support Volunteer','Nearest Information Desk'],time:'5-8 min',analysis:'Accessibility assistance required. Volunteer dispatched to assist.',dispatch:`DISPATCH — ACCESSIBILITY | Severity: MEDIUM | ${new Date().toLocaleTimeString()} | Accessibility Volunteer to respond. Incident: "${txt.slice(0,80)}"`};
+  if(/crowd|congestion|overflow|block|queue|jam/i.test(t))
+    return{sev:'medium',icon:'🟠',type:'Crowd Management',resources:['Crowd Management Volunteers','Digital Signage Control'],time:'5-10 min',analysis:'Crowd management situation. Volunteer team and signage system activated.',dispatch:`DISPATCH — CROWD MGMT | Severity: MEDIUM | ${new Date().toLocaleTimeString()} | Volunteer team to respond. Incident: "${txt.slice(0,80)}"`};
+  return{sev:'low',icon:'🟡',type:'General Inquiry',resources:['Nearest Volunteer','Information Desk'],time:'10-15 min',analysis:'Low severity general inquiry. Nearest volunteer and information desk notified.',dispatch:`DISPATCH — GENERAL | Severity: LOW | ${new Date().toLocaleTimeString()} | Information desk to respond. Incident: "${txt.slice(0,80)}"`};
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ANNOUNCEMENTS (Mock AI multilingual)
+// ═══════════════════════════════════════════════════════════
+const ANNS={
+  crowd:{en:'📢 Attention all guests: Gate 4 is experiencing high volume. Please proceed to Gates 1 or 2 for faster entry. Thank you for your patience.',es:'📢 Atención: La Puerta 4 está congestionada. Diríjanse a las Puertas 1 o 2. Gracias por su paciencia.',pt:'📢 Atenção: O Portão 4 está com alto volume. Dirija-se aos Portões 1 ou 2. Obrigado.',fr:'📢 Attention: La Porte 4 est très fréquentée. Dirigez-vous vers les Portes 1 ou 2. Merci.',ar:'📢 انتباه: البوابة 4 مزدحمة. يرجى التوجه إلى البوابتين 1 أو 2. شكراً.',zh:'📢 各位来宾：4号门人流量大。请前往1号或2号门入场。感谢配合。'},
+  weather:{en:'🌧️ Weather alert: Light rain expected in 30 minutes. Ponchos available at all concessions. Covered areas near Gates 1 and 3.',es:'🌧️ Alerta meteorológica: Lluvia ligera en 30 minutos. Impermeables disponibles en todos los puestos.',pt:'🌧️ Alerta de clima: Chuva leve em 30 minutos. Capas disponíveis em todas as bancas.',fr:'🌧️ Alerte météo: Pluie légère dans 30 min. Ponchos disponibles à tous les stands.',ar:'🌧️ تحذير جوي: أمطار خفيفة خلال 30 دقيقة. معاطف المطر متاحة في جميع الأكشاك.',zh:'🌧️ 天气预警：30分钟内预计小雨。雨衣在所有小卖部有售。'},
+  transit:{en:'🚌 Transit: Next shuttles depart in 8 min from Transit Hub South. NJ Transit to Penn Station resumes Track 3 in 12 min.',es:'🚌 Transporte: Próximos autobuses en 8 minutos del Hub Sur. NJ Transit a Penn Station en 12 minutos.',pt:'🚌 Transporte: Próximos ônibus em 8 min do Hub Sul. Trem para Penn Station em 12 min.',fr:'🚌 Transport: Prochain bus dans 8 min Hub Transit Sud. Train Penn Station dans 12 min Voie 3.',ar:'🚌 المواصلات: الحافلات تغادر خلال 8 دقائق من المحور الجنوبي. القطار إلى Penn Station في 12 دقيقة.',zh:'🚌 交通：下班穿梭巴士8分钟后从南部枢纽出发。NJ Transit前往Penn Station 12分钟后在3号站台恢复。'},
+  accessibility:{en:'♿ Accessibility: Dedicated wheelchair lanes open at Gates 1 and 3. Mobility carts every 10 min from Transit Hub. Approach any orange-vest staff for help.',es:'♿ Accesibilidad: Carriles para sillas de ruedas en Puertas 1 y 3. Asistencia de movilidad cada 10 min.',pt:'♿ Acessibilidade: Faixas para cadeiras nas Entradas 1 e 3. Carrinhos de mobilidade a cada 10 min.',fr:'♿ Accessibilité: Voies fauteuils Portes 1 et 3. Chariots d\'assistance toutes les 10 min.',ar:'♿ إمكانية الوصول: مسارات الكراسي المتحركة عند البوابتين 1 و3. خدمة مساعدة كل 10 دقائق.',zh:'♿ 无障碍：1号和3号门轮椅专用通道已开放。交通枢纽每10分钟提供行动辅助服务。'}
+};
+
+// ═══════════════════════════════════════════════════════════
+//  AI CHAT RESPONSES
+// ═══════════════════════════════════════════════════════════
+const CHAT_RESP={
+  en:{
+    nav:['To reach your seat in Section 314, enter Gate 2 (NE Entry), take the escalator to Level 3, follow blue signage east. Walk time: ~6 min.',
+         'The nearest restrooms are at Gate 1 Corridor, Level 2 — about 90m from your position. Family-friendly restrooms at Concourse A.',
+         `Gate 4 is currently at ${()=>Math.round(STATE.zones['gate-4']?.currentOccupancy*100||0)}% capacity. I recommend Gate 2 instead — only 44% full, saves ~14 minutes.`],
+    food:['Halal-certified food: Stands 7, 12 and 19 on Concourses B and D (look for the green "H" sticker). Stand 12 also has vegetarian options.',
+          'Current wait times: Concourse A — 4 min, Concourse B — 8 min, Concourse C — 12 min. Head to Concourse A for the shortest wait right now!',
+          'Gluten-free options at all premium concession stands on Levels 2 and 3. Mention your dietary need to any staff member.'],
+    transit:['Next NJ Transit to Penn Station: 11 min from Track 4 at Meadowlands Station. After full-time, trains run every 15 min. Leave 10 min early to beat the surge!',
+             'Shuttle Route 2 (direct Newark Airport): departs South Transit Hub every 20 min. Next: 18 min. Travel time: ~35 min.',
+             'Uber/Lyft pickup zones marked blue in Lots C and D, ~500m east of Gate 3. Current wait: 12-18 min.'],
+    access:['Wheelchair seating in Section 314 is rows 1-4 with companion seating. Accessible restrooms on Levels 1 and 3. A mobility cart can take you directly — ask any orange-vest staff!',
+            'All 4 gates have accessible entry lanes (no steps). Gate 1 has the widest corridors. Elevators in all corner concourses. Accessible parking: Lot A, spaces 1-200.',
+            'Hearing loops installed in Level 3 rows 1-20. Tactile path markers from all gate entrances. ASL interpreters at Gate 2 information booth.'],
+    gen:['I\'m PulseGuide — your AI stadium companion for FIFA World Cup 2026 at MetLife Stadium! I can help with navigation, food, transit, accessibility, and real-time wait times.',
+         'MetLife Stadium capacity: 80,000 for this World Cup match. Kickoff: 20:00 local time. Gates open 3 hours before. Live score on FIFA+ app and big screens.',
+         'Lost & Found: information booth near Gate 2, Level 1. Medical stations at all four gate areas. Emergency: approach any orange-vest staff.']
+  },
+  es:{
+    nav:['Para llegar a la Sección 314: entre por la Puerta 2 (NE), tome la escalera al Nivel 3, siga señalización azul al este. Tiempo: ~6 min.',
+         'Los baños más cercanos están en el Corredor Puerta 1, Nivel 2 — unos 90m de su posición.',
+         'La Puerta 4 está muy congestionada. Recomiendo entrar por la Puerta 2 — ahorrará ~14 minutos.'],
+    food:['Comida halal: Puestos 7, 12 y 19 en Concursos B y D. Busque el sticker verde "H". El Puesto 12 también tiene opciones vegetarianas.',
+          'Tiempos de espera: Concurso A — 4 min, Concurso B — 8 min, Concurso C — 12 min. ¡Concurso A es la mejor opción ahora!',
+          'Opciones sin gluten en los puestos premium de los Niveles 2 y 3.'],
+    transit:['Próximo NJ Transit a Penn Station: 11 min desde el Andén 4. Después del partido, trenes cada 15 min.',
+             'Lanzadera Ruta 2 (Aeropuerto Newark directo): sale del Hub Sur cada 20 min.',
+             'Zonas de recogida Uber/Lyft en los Lotes C y D, ~500m al este de la Puerta 3.'],
+    access:['Asientos para sillas de ruedas en Sección 314: filas 1-4. Baños accesibles en Niveles 1 y 3.',
+            'Las 4 puertas tienen acceso sin escalones. Ascensores en los 4 concursos. Aparcamiento accesible: Lote A.',
+            'Bucles de sonido en Nivel 3, filas 1-20. Intérpretes de lenguaje de señas en la Puerta 2.'],
+    gen:['¡Soy PulseGuide — su asistente de estadio para la Copa Mundial FIFA 2026! ¿En qué puedo ayudarle?',
+         'MetLife Stadium: 80.000 plazas. Comienzo: 20:00 hora local. Las puertas abren 3 horas antes.',
+         'Objetos perdidos: puesto de información cerca de la Puerta 2, Nivel 1.']
+  }
+};
+
+function getChatResponse(msg, lang){
+  const t=msg.toLowerCase();
+  const r=CHAT_RESP[lang]||CHAT_RESP.en;
+  let cat='gen';
+  if(/gate|door|seat|section|level|escalator|elevator|restroom|bathroom|where|how|direct|navigate/i.test(t))cat='nav';
+  else if(/food|drink|eat|halal|veg|gluten|kosher|concession|menu|beer|snack/i.test(t))cat='food';
+  else if(/bus|train|shuttle|uber|lyft|transport|parking|car|transit|depart|arrive/i.test(t))cat='transit';
+  else if(/wheelchair|access|disab|mobility|stroller|elderly|hearing|blind|deaf/i.test(t))cat='access';
+  const opts=r[cat]||r.gen;
+  const ans=opts[Math.floor(Math.random()*opts.length)];
+  return typeof ans==='function'?ans():ans;
+}
+
+// Journey planner
+function buildJourney(start, seat, profile){
+  const accessible=profile==='wheelchair'||profile==='elderly';
+  const g4density=STATE.zones['gate-4']?.currentOccupancy||.4;
+  const recGate=g4density>.7?'Gate 2 (NE Entry)':'Gate 4 (W Entry)';
+  const steps=[
+    {icon:'🚌',loc:start==='transit'?'Transit Hub / Train':start==='parking-a'?'Parking Lot A':start==='parking-b'?'Parking Lot B':'Drop-off Point',
+     desc:accessible?'Take accessible shuttle (wheelchair lift) from Transit Hub South. Accessible drop-off at Gate 1.':'Board NJ Transit at Meadowlands Station → disembark at stadium OR take shuttle from Transit Hub South.',time:'8-12 min',dist:'0.8 km'},
+    {icon:accessible?'♿':'🚶',loc:recGate,
+     desc:accessible?`Enter via dedicated accessible lane at ${recGate}. Step-free with tactile path indicators. Est. wait: ~3 min.`:`Enter through ${recGate} — currently at ${Math.round(g4density<.7?45:35)}% capacity. Est. wait: ${g4density>.7?4:2} min.`,
+     time:'3-5 min',dist:'200 m',tip:g4density>.7?'⚠️ Gate 4 busy — AI recommends Gate 2':'✅ Gate clear — no waiting'},
+    {icon:accessible?'🛗':'🏃',loc:accessible?'Elevator – Corner B':'Escalator – Section B',
+     desc:accessible?'Take elevator at Corner B to your level. All 4 concourse corners have elevators. Level access confirmed.':'Take escalator or stairs to Level 3. Follow colour-coded wayfinding signage.',time:'2-4 min',dist:'150 m'},
+    {icon:'🍟',loc:'Concourse A (shortest queue now)',
+     desc:'Optional: grab food & drinks. Current wait: ~6 min. Halal, gluten-free & vegetarian options available.',time:'5-15 min (optional)',dist:'50 m',tip:'🟢 Concourse A has shortest queues right now'},
+    {icon:'🏟️',loc:`Section ${seat||'314'}`,
+     desc:`Your seat is in Section ${seat||'314'}. Follow numbered aisle markers. ${accessible?'Companion seating in rows 1-4.':'Enjoy the match! ⚽'}`,time:'2 min',dist:'80 m'},
+  ];
+  return{totalTime:accessible?'20-36 min':'15-28 min',accessNote:accessible?'All routes via elevator and ramped access. No steps.':profile==='stroller'?'Wide-corridor routes selected. Stroller parking near section.':'',steps};
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CHART INSTANCES
+// ═══════════════════════════════════════════════════════════
+let flattenChart=null, densityChart=null, zonesChart=null;
+let showPredicted=false;
+let flattenHistory={before:[],after:[]};
+
+function initCharts(){
+  const fCtx=document.getElementById('flatten-chart');
+  const dCtx=document.getElementById('density-chart');
+  if(fCtx&&!flattenChart){
+    flattenChart=new Chart(fCtx,{type:'line',data:{labels:[],datasets:[
+      {label:'Without AI Rerouting',data:[],borderColor:'#ef4444',backgroundColor:'rgba(239,68,68,.06)',fill:true,tension:.4,borderWidth:2,pointRadius:0},
+      {label:'With AI Rerouting',data:[],borderColor:'#10b981',backgroundColor:'rgba(16,185,129,.06)',fill:true,tension:.4,borderWidth:2,pointRadius:0}
+    ]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:350},
+      plugins:{legend:{labels:{color:'#94a3b8',font:{size:11,family:'Inter'},boxWidth:12}},tooltip:{backgroundColor:'rgba(5,11,20,.95)',borderColor:'rgba(255,255,255,.1)',borderWidth:1,titleColor:'#f0f6ff',bodyColor:'#94a3b8'}},
+      scales:{y:{min:20,max:100,ticks:{color:'#64748b',font:{size:10},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.04)'}},x:{ticks:{color:'#64748b',font:{size:9},maxTicksLimit:6},grid:{color:'transparent'}}}}});
+  }
+  if(dCtx&&!densityChart){
+    densityChart=new Chart(dCtx,{type:'bar',data:{labels:[],datasets:[
+      {label:'Current %',data:[],backgroundColor:[],borderColor:[],borderWidth:1.5,borderRadius:4},
+      {label:'Predicted 20min',data:[],backgroundColor:[],borderColor:[],borderWidth:1.5,borderRadius:4}
+    ]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:350},
+      plugins:{legend:{labels:{color:'#94a3b8',font:{size:11,family:'Inter'},boxWidth:12}},tooltip:{backgroundColor:'rgba(5,11,20,.95)',borderColor:'rgba(255,255,255,.1)',borderWidth:1,titleColor:'#f0f6ff',bodyColor:'#94a3b8'}},
+      scales:{y:{min:0,max:100,ticks:{color:'#64748b',font:{size:10},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.04)'}},x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'transparent'}}}}});
+  }
+}
+
+function updateCharts(){
+  const zs=Object.values(STATE.zones);
+  const labels=Object.keys(STATE.zones).map(id=>id.replace('concourse-','C-').replace('gate-','G').replace('transit-hub','Transit').replace('parking-lot','Park'));
+  const cur=zs.map(z=>Math.round(z.currentOccupancy*100));
+  const pred=zs.map(z=>Math.round(z.predictedOccupancy*100));
+
+  // Flatten chart
+  const MAX=18;
+  const g4=STATE.zones['gate-4']?.currentOccupancy||.4;
+  flattenHistory.before.push(Math.min(100,Math.round((g4+.10)*100)));
+  flattenHistory.after.push(Math.round(g4*100));
+  if(flattenHistory.before.length>MAX){flattenHistory.before.shift();flattenHistory.after.shift();}
+  if(flattenChart){
+    flattenChart.data.labels=flattenHistory.before.map((_,i)=>`T${i+1}`);
+    flattenChart.data.datasets[0].data=[...flattenHistory.before];
+    flattenChart.data.datasets[1].data=[...flattenHistory.after];
+    flattenChart.update('none');
+  }
+
+  // Density chart
+  if(densityChart){
+    densityChart.data.labels=labels;
+    densityChart.data.datasets[0].data=cur;
+    densityChart.data.datasets[0].backgroundColor=zs.map(z=>dColor(z.currentOccupancy)+'99');
+    densityChart.data.datasets[0].borderColor=zs.map(z=>dColor(z.currentOccupancy));
+    densityChart.data.datasets[1].data=pred;
+    densityChart.data.datasets[1].backgroundColor=zs.map(z=>dColor(z.predictedOccupancy)+'44');
+    densityChart.data.datasets[1].borderColor=zs.map(z=>dColor(z.predictedOccupancy));
+    densityChart.update('none');
+  }
+
+  // Zones chart
+  const zCtx=document.getElementById('zones-chart');
+  if(zCtx){
+    if(!zonesChart){
+      zonesChart=new Chart(zCtx,{type:'bar',data:{labels,datasets:[
+        {label:'Current %',data:cur,backgroundColor:zs.map(z=>dColor(z.currentOccupancy)+'99'),borderColor:zs.map(z=>dColor(z.currentOccupancy)),borderWidth:1.5,borderRadius:4},
+        {label:'Predicted 20min',data:pred,backgroundColor:zs.map(z=>dColor(z.predictedOccupancy)+'44'),borderColor:zs.map(z=>dColor(z.predictedOccupancy)),borderWidth:1.5,borderRadius:4}
+      ]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:350},
+        plugins:{legend:{labels:{color:'#94a3b8',font:{size:11,family:'Inter'},boxWidth:12}},tooltip:{backgroundColor:'rgba(5,11,20,.95)',borderColor:'rgba(255,255,255,.1)',borderWidth:1,titleColor:'#f0f6ff',bodyColor:'#94a3b8'}},
+        scales:{y:{min:0,max:100,ticks:{color:'#64748b',font:{size:10},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.04)'}},x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'transparent'}}}}});
+    } else {
+      zonesChart.data.labels=labels;
+      zonesChart.data.datasets[0].data=cur;zonesChart.data.datasets[0].backgroundColor=zs.map(z=>dColor(z.currentOccupancy)+'99');zonesChart.data.datasets[0].borderColor=zs.map(z=>dColor(z.currentOccupancy));
+      zonesChart.data.datasets[1].data=pred;zonesChart.data.datasets[1].backgroundColor=zs.map(z=>dColor(z.predictedOccupancy)+'44');zonesChart.data.datasets[1].borderColor=zs.map(z=>dColor(z.predictedOccupancy));
+      zonesChart.update('none');
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SVG HEATMAP
+// ═══════════════════════════════════════════════════════════
+function renderHeatmap(){
+  // Edges
+  const edgeG=document.getElementById('hm-edges');
+  if(edgeG&&!edgeG.children.length){
+    EDGES.forEach(([a,b])=>{
+      const ca=ZONE_CFG[a],cb=ZONE_CFG[b];if(!ca||!cb)return;
+      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',ca.cx);line.setAttribute('y1',ca.cy);
+      line.setAttribute('x2',cb.cx);line.setAttribute('y2',cb.cy);
+      line.setAttribute('stroke','rgba(255,255,255,.06)');line.setAttribute('stroke-width','1.5');
+      line.setAttribute('stroke-dasharray','4 4');
+      edgeG.appendChild(line);
+    });
+  }
+  // Zones
+  const zoneG=document.getElementById('hm-zones');
+  if(!zoneG)return;
+  // Clear
+  while(zoneG.firstChild)zoneG.removeChild(zoneG.firstChild);
+  Object.entries(ZONE_CFG).forEach(([id,cfg])=>{
+    const z=STATE.zones[id];if(!z)return;
+    const density=showPredicted?z.predictedOccupancy:z.currentOccupancy;
+    const color=dColor(density);
+    const pct=Math.round(density*100);
+    const isCrit=density>=.85;
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.style.cursor='pointer';
+    // Glow
+    const glow=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    glow.setAttribute('cx',cfg.cx);glow.setAttribute('cy',cfg.cy);glow.setAttribute('r',cfg.r+8);
+    glow.setAttribute('fill',color);glow.setAttribute('opacity',density>.7?.10:.04);
+    // Body
+    const body=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    body.setAttribute('cx',cfg.cx);body.setAttribute('cy',cfg.cy);body.setAttribute('r',cfg.r);
+    body.setAttribute('fill',color);body.setAttribute('fill-opacity',0.15+density*.35);
+    body.setAttribute('stroke',color);body.setAttribute('stroke-width',isCrit?2.5:1.5);body.setAttribute('stroke-opacity',.85);
+    // Label (zone type abbreviation)
+    const shortName=id.replace('concourse-','C-').replace('gate-','G').replace('transit-hub','Transit').replace('parking-lot','Park');
+    const lbl1=document.createElementNS('http://www.w3.org/2000/svg','text');
+    lbl1.setAttribute('x',cfg.cx);lbl1.setAttribute('y',cfg.cy-6);lbl1.setAttribute('text-anchor','middle');
+    lbl1.setAttribute('fill',color);lbl1.setAttribute('font-size','9');lbl1.setAttribute('font-weight','700');lbl1.setAttribute('font-family','Inter');
+    lbl1.textContent=shortName;
+    const lbl2=document.createElementNS('http://www.w3.org/2000/svg','text');
+    lbl2.setAttribute('x',cfg.cx);lbl2.setAttribute('y',cfg.cy+8);lbl2.setAttribute('text-anchor','middle');
+    lbl2.setAttribute('fill',color);lbl2.setAttribute('font-size','11');lbl2.setAttribute('font-weight','800');lbl2.setAttribute('font-family','Inter');
+    lbl2.textContent=pct+'%';
+    g.appendChild(glow);g.appendChild(body);g.appendChild(lbl1);g.appendChild(lbl2);
+    if(isCrit){
+      const ring=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      ring.setAttribute('cx',cfg.cx);ring.setAttribute('cy',cfg.cy);ring.setAttribute('r',cfg.r+14);
+      ring.setAttribute('fill','none');ring.setAttribute('stroke','#ef4444');ring.setAttribute('stroke-width','1.5');
+      ring.setAttribute('stroke-opacity','.35');ring.setAttribute('stroke-dasharray','6 3');
+      g.appendChild(ring);
+    }
+    // Tooltip events
+    const tt=document.getElementById('hm-tooltip');
+    g.addEventListener('mouseenter',e=>{
+      const svgRect=document.getElementById('heatmap-svg').getBoundingClientRect();
+      const pctX=(cfg.cx/580)*100;const pctY=(cfg.cy/530)*100;
+      tt.style.display='block';
+      tt.style.left=(cfg.cx>300?`calc(${pctX}% - 200px)`:`calc(${pctX}% + 10px)`);
+      tt.style.top=`calc(${pctY}% - 60px)`;
+      tt.innerHTML=`<div style="font-weight:700;margin-bottom:6px;font-size:13px">${cfg.name}</div>
+<div style="margin-bottom:4px;font-size:11px"><span style="color:var(--t3)">Status: </span><span style="color:${dColor(z.currentOccupancy)};font-weight:700">${z.status.toUpperCase()}</span></div>
+<div style="margin-bottom:3px;font-size:11px;display:flex;justify-content:space-between"><span style="color:var(--t3)">Current</span><span style="color:${dColor(z.currentOccupancy)};font-weight:700">${Math.round(z.currentOccupancy*100)}%</span></div>
+<div style="height:5px;background:rgba(255,255,255,.06);border-radius:3px;margin-bottom:8px"><div style="height:100%;border-radius:3px;width:${z.currentOccupancy*100}%;background:${dColor(z.currentOccupancy)}"></div></div>
+<div style="margin-bottom:3px;font-size:11px;display:flex;justify-content:space-between"><span style="color:var(--t3)">Predicted 20 min</span><span style="color:${dColor(z.predictedOccupancy)};font-weight:700">${Math.round(z.predictedOccupancy*100)}%</span></div>
+<div style="height:5px;background:rgba(255,255,255,.06);border-radius:3px;margin-bottom:8px"><div style="height:100%;border-radius:3px;width:${z.predictedOccupancy*100}%;background:${dColor(z.predictedOccupancy)};opacity:.75"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--t3)"><span>Scan: <b style="color:var(--t1)">${z.scanRate}/min</b></span><span>Wait: <b style="color:var(--t1)">${z.waitTime}s</b></span></div>`;
+    });
+    g.addEventListener('mouseleave',()=>{ tt.style.display='none'; });
+    zoneG.appendChild(g);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER LOOP
+// ═══════════════════════════════════════════════════════════
+function render(){
+  const zs=Object.values(STATE.zones);
+  const avgOcc=zs.reduce((s,z)=>s+z.currentOccupancy,0)/Math.max(zs.length,1);
+  const critCount=zs.filter(z=>z.status==='critical').length;
+  const totalFans=Math.round(avgOcc*80000);
+
+  // Header
+  document.getElementById('hdr-fans').textContent=totalFans.toLocaleString();
+  document.getElementById('hdr-critical').textContent=critCount;
+  document.getElementById('scenario-label').textContent=SCENARIOS[STATE.scenario]?.label.split('–')[0]||'Normal';
+  document.getElementById('clock').textContent=new Date().toLocaleTimeString();
+
+  // KPIs
+  const ko=document.getElementById('kpi-occ');if(ko)ko.textContent=Math.round(avgOcc*100)+'%';
+  const kc=document.getElementById('kpi-crit');if(kc)kc.textContent=critCount;
+  const kn=document.getElementById('kpi-nudge');if(kn)kn.textContent=STATE.nudgesSent;
+  const ka=document.getElementById('kpi-acc');if(ka)ka.textContent=STATE.nudgesAccepted;
+
+  // Briefing feed
+  const bf=document.getElementById('briefing-feed');
+  if(bf&&STATE.briefings.length){
+    bf.innerHTML=STATE.briefings.slice(0,6).map(b=>`
+      <div class="brief ${b.severity}">
+        <div class="brief-title">${b.title}</div>
+        <div class="brief-body">${b.summary}</div>
+        ${b.actions?.length?`<div class="brief-actions">${b.actions.slice(0,3).map(a=>`<div class="brief-act">${a}</div>`).join('')}</div>`:''}
+        <div class="brief-time">${new Date(b.timestamp).toLocaleTimeString()}</div>
+      </div>`).join('');
+  }
+
+  // Fan view nudges
+  const nf=document.getElementById('nudge-feed');
+  const nb=document.getElementById('nudge-count-badge');
+  const fs=document.getElementById('fn-sent');
+  const fa=document.getElementById('fn-acc');
+  const fr=document.getElementById('fn-rate');
+  if(nb)nb.textContent=STATE.nudgesSent+' sent';
+  if(fs)fs.textContent=STATE.nudgesSent;
+  if(fa)fa.textContent=STATE.nudgesAccepted;
+  if(fr)fr.textContent=STATE.nudgesSent?Math.round(STATE.nudgesAccepted/STATE.nudgesSent*100)+'%':'0%';
+  if(nf){
+    const recent=STATE.activeNudges.slice(0,6);
+    if(!recent.length){nf.innerHTML='<div class="empty"><span class="empty-icon">💤</span>No active nudges — trigger <strong>Halftime Rush</strong></div>';}
+    else{
+      nf.innerHTML=recent.map(n=>`
+        <div style="padding:10px 12px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.15);border-radius:10px;margin-bottom:8px;font-size:12px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span class="badge badge-y" style="font-size:10px">${n.language?.toUpperCase()}</span>
+            <span style="font-size:10px;color:var(--t3)">${new Date(n.timestamp).toLocaleTimeString()}</span>
+          </div>
+          <div style="color:var(--t2);line-height:1.5">${n.message}</div>
+          <div style="margin-top:5px;font-size:10px;color:var(--cyan)">${n.fromName} → ${n.toName} | ~${n.timeSaved} min saved</div>
+        </div>`).join('');
+    }
+  }
+
+  // PWA nudges (for current fan language)
+  const pa=document.getElementById('pwa-nudge-area');
+  if(pa){
+    const fanLangBtn=document.querySelector('#view-fan .pwa-frame .langbtn.active');
+    const fanLang=fanLangBtn?.textContent?.includes('ES')?'es':fanLangBtn?.textContent?.includes('PT')?'pt':fanLangBtn?.textContent?.includes('FR')?'fr':fanLangBtn?.textContent?.includes('AR')?'ar':fanLangBtn?.textContent?.includes('ZH')?'zh':'en';
+    const fanNudges=STATE.activeNudges.filter(n=>n.language===fanLang).slice(0,1);
+    if(fanNudges.length){
+      const n=fanNudges[0];
+      pa.innerHTML=`<div class="push-notif" style="position:relative; background:linear-gradient(135deg, rgba(245, 185, 66, 0.15), rgba(228, 72, 61, 0.12)); border:1px solid var(--fan-gold);">
+        <div class="pn-title" style="color:var(--fan-gold); font-family:'Space Grotesk',sans-serif; font-size:11px; font-weight:800; display:flex; align-items:center; gap:6px;">⚠️ Smart Route Update</div>
+        <div class="pn-msg" style="color:var(--t1); font-size:10.5px; line-height:1.5; margin-top:2px;">${n.message}</div>
+        
+        <!-- Live mini map visual representation inside nudge alert -->
+        <div style="position:relative; width:100%; height:95px; background:#050b14; border:1px solid rgba(245,185,66,0.25); border-radius:8px; margin:8px 0; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+          <div style="font-size:8px; color:var(--t3); position:absolute; top:6px; left:8px; font-family:'Space Grotesk',sans-serif; letter-spacing:0.5px;">PROACTIVE SUGGESTION</div>
+          
+          <!-- Route lines -->
+          <svg style="width:100%; height:100%;">
+            <line x1="40" y1="45" x2="220" y2="45" stroke="rgba(228, 72, 61, 0.25)" stroke-width="2" stroke-dasharray="3 3" />
+            <path d="M 40 45 Q 130 80 220 45" fill="none" stroke="var(--green)" stroke-width="2" stroke-dasharray="4 2" />
+            
+            <!-- Nodes -->
+            <circle cx="40" cy="45" r="4.5" fill="#cbd5e1" />
+            
+            <!-- Congested Gate (Gate 4) -->
+            <circle cx="220" cy="45" r="6.5" fill="var(--red)" />
+            <text x="220" y="34" text-anchor="middle" fill="var(--red)" font-family="Space Grotesk" font-size="8" font-weight="800">G-4 (CONGESTED)</text>
+            
+            <!-- Recommended Gate (Gate 2) -->
+            <circle cx="130" cy="62" r="6.5" fill="var(--green)" />
+            <text x="130" y="80" text-anchor="middle" fill="var(--green)" font-family="Space Grotesk" font-size="8" font-weight="800">G-2 (REC GATE)</text>
+          </svg>
+          
+          <!-- Pulsing heartbeat ring on the recommended pin -->
+          <div class="heartbeat-ring" style="top: 62px; left: 130px;"></div>
+        </div>
+        
+        <div class="pn-acts" style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn btn-green btn-sm" style="font-size:10px;padding:4px 10px; background:var(--fan-gold); color:var(--fan-navy); border:none; font-weight:700;" onclick="acceptNudge('${n.id}')">✓ Reroute Me</button>
+          <button class="btn btn-ghost btn-sm" style="font-size:10px;padding:4px 10px; color:#ffffff; border-color:rgba(255,255,255,0.25); background:rgba(255,255,255,0.05);" onclick="acceptNudge('${n.id}')">Dismiss</button>
+        </div>
+      </div>`;
+    } else { pa.innerHTML=''; }
+  }
+
+  // Zone list
+  const zl=document.getElementById('zone-list');
+  if(zl){
+    zl.innerHTML=Object.entries(STATE.zones).map(([id,z])=>{
+      const cfg=ZONE_CFG[id];if(!cfg)return'';
+      const pct=Math.round(z.currentOccupancy*100);
+      const pr=Math.round(z.predictedOccupancy*100);
+      const bc=barClass(pct);
+      return`<div style="margin-bottom:13px;padding-bottom:13px;border-bottom:1px solid rgba(255,255,255,.04)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+          <div><div style="font-size:12px;font-weight:600">${cfg.name}</div><div style="font-size:10px;color:var(--t3)">Scan: ${z.scanRate}/min</div></div>
+          <div style="text-align:right"><div style="font-size:13px;font-weight:700;color:${dColor(z.currentOccupancy)}">${pct}%</div><div style="font-size:10px;color:var(--t3)">→ ${pr}% in 20min</div></div>
+        </div>
+        <div class="pbar"><div class="pfill ${bc}" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  updateLeafletMap();
+  updateRadarBowl();
+  updateCharts();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  UI INTERACTIONS
+// ═══════════════════════════════════════════════════════════
+let currentView='dashboard';
+function switchView(v, btn){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.navbtn[onclick^="switchView"]').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  const labels={dashboard:'Operator Command Center',fan:'Fan Experience App',zones:'Zone Status Overview'};
+  document.getElementById('view-label').textContent=labels[v]||v;
+  currentView=v;
+  if(v!=='dashboard'&&v!=='fan')render();
+}
+
+let currentScenario='pre-match';
+function setScenario(s, btn, prefix){
+  currentScenario=s;
+  STATE.scenario=s;
+  STATE.nudgesSent=0;STATE.nudgesAccepted=0;STATE.activeNudges=[];STATE.briefings=[];
+  flattenHistory={before:[],after:[]};
+  // Reset zone occupancies towards scenario targets (force jump)
+  const sc=SCENARIOS[s];
+  Object.keys(ZONE_CFG).forEach(id=>{STATE.zones[id].currentOccupancy=sc.densities[id]||.3;});
+  // Update all nav buttons
+  document.querySelectorAll('[id^="sc-"]').forEach(b=>b.classList.remove('active'));
+  const navBtn=document.getElementById('sc-'+s);if(navBtn)navBtn.classList.add('active');
+  document.querySelectorAll('[id^="sb-"]').forEach(b=>b.classList.remove('active'));
+  const sbBtn=document.getElementById('sb-'+s);if(sbBtn)sbBtn.classList.add('active');
+  tick();
+}
+
+let predToggle=false;
+function togglePredicted(){
+  predToggle=!predToggle;showPredicted=predToggle;
+  const btn=document.getElementById('pred-toggle');
+  const banner=document.getElementById('pred-banner');
+  if(btn){btn.textContent=predToggle?'🔮 Predicted':'⚡ Current';btn.className='btn btn-sm '+(predToggle?'btn-blue':'btn-ghost');}
+  if(banner)banner.style.display=predToggle?'block':'none';
+  updateLeafletMap();
+  updateRadarBowl();
+}
+
+let annTopic='crowd', annLang='en';
+function setAnnTopic(t, btn){
+  annTopic=t;
+  document.querySelectorAll('#ann-topics .ann-tab').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+}
+function setAnnLang(l, btn){
+  annLang=l;
+  document.querySelectorAll('#ann-langs .langbtn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+}
+function generateAnnouncement(){
+  const out=document.getElementById('ann-output');
+  if(!out)return;
+  const ann=(ANNS[annTopic]||ANNS.crowd)[annLang]||(ANNS[annTopic]||ANNS.crowd)['en'];
+  out.style.opacity='0';
+  setTimeout(()=>{out.textContent=ann;out.style.opacity='1';out.style.transition='opacity .3s';},150);
+}
+
+function triageIncident(){
+  const inp=document.getElementById('incident-input');
+  const res=document.getElementById('triage-result');
+  if(!inp||!res||!inp.value.trim())return;
+  const r=triageText(inp.value);
+  const sevColor=r.sev==='critical'?'var(--red)':r.sev==='high'?'var(--red)':r.sev==='medium'?'var(--orange)':'var(--gold)';
+  const badgeClass=r.sev==='critical'||r.sev==='high'?'badge-r':r.sev==='medium'?'badge-y':'badge-g';
+  res.innerHTML=`<div class="tri-result">
+    <div class="tri-res-head">
+      <div class="tri-severity" style="color:${sevColor}">${r.icon} ${r.type}</div>
+      <span class="badge ${badgeClass}">${r.sev.toUpperCase()}</span>
+    </div>
+    <p style="font-size:12px;color:var(--t2);line-height:1.5;margin-bottom:10px">${r.analysis}</p>
+    <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Nearest Resources</div>
+    ${r.resources.map(res=>`<div class="tri-res-item"><span>🎯</span><span>${res}</span></div>`).join('')}
+    <div style="font-size:10px;color:var(--t3);margin:8px 0 4px">Response Time</div>
+    <div style="font-size:14px;font-weight:700;color:${sevColor}">${r.time}</div>
+    <div class="dispatch-box">${r.dispatch}</div>
+  </div>`;
+}
+
+// Fan PWA tab switching
+function setPwaTab(t, btn){
+  ['chat','journey','eco'].forEach(tab=>{
+    const el=document.getElementById('pwa-'+tab);if(el)el.style.display=tab===t?'block':'none';
+  });
+  document.querySelectorAll('.pwa-tab').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+}
+
+// Fan language (just updates UI)
+function setFanLang(l, btn){
+  document.querySelectorAll('#view-fan .pwa-frame .langbtn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  updateQuickChips(l);
+}
+
+const QUICK_CHIPS={
+  en:['🥙 Halal food?','🚂 Next train?','♿ Wheelchair access?','🚪 Where is Gate 2?'],
+  es:['🥙 ¿Comida halal?','🚂 ¿Próximo tren?','♿ ¿Acceso silla ruedas?','🚪 ¿Dónde está Gate 2?'],
+  pt:['🥙 Comida halal?','🚂 Próximo trem?','♿ Acesso cadeira?','🚪 Onde fica Gate 2?'],
+  fr:['🥙 Nourriture halal?','🚂 Prochain train?','♿ Accès fauteuil?','🚪 Où est Gate 2?'],
+  ar:['🥙 طعام حلال؟','🚂 القطار القادم؟','♿ الوصول للكراسي؟','🚪 أين البوابة 2؟'],
+  zh:['🥙 清真食品？','🚂 下班火车？','♿ 轮椅通道？','🚪 2号门在哪里？'],
+};
+function updateQuickChips(l){
+  const el=document.getElementById('quick-chips');if(!el)return;
+  el.innerHTML=(QUICK_CHIPS[l]||QUICK_CHIPS.en).map(q=>`<button class="chip" onclick="quickChat('${q}')">${q}</button>`).join('');
+}
+
+// Chat
+function quickChat(txt){
+  document.getElementById('chat-input').value=txt;
+  sendChat();
+}
+function sendChat(){
+  const inp=document.getElementById('chat-input');
+  const msgs=document.getElementById('chat-msgs');
+  if(!inp||!msgs||!inp.value.trim())return;
+  const msg=inp.value.trim();inp.value='';
+  // User bubble
+  msgs.innerHTML+=`<div class="cmsg user">${msg}</div>`;
+  // Typing
+  const typId='typ-'+Date.now();
+  msgs.innerHTML+=`<div class="cmsg typing" id="${typId}"><div class="typing-dots"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>`;
+  msgs.scrollTop=msgs.scrollHeight;
+  // Detect lang
+  const fanLangBtn=document.querySelector('#view-fan .pwa-frame .langbtn.active');
+  const fanLang=fanLangBtn?.textContent?.includes('ES')?'es':'en';
+  setTimeout(()=>{
+    const typEl=document.getElementById(typId);if(typEl)typEl.remove();
+    const resp=getChatResponse(msg,fanLang);
+    msgs.innerHTML+=`<div class="cmsg ai">${resp}</div>`;
+    msgs.scrollTop=msgs.scrollHeight;
+  },700+Math.random()*600);
+}
+
+// Journey planner
+function planJourney(){
+  const start=document.getElementById('j-start')?.value;
+  const seat=document.getElementById('j-seat')?.value||'314';
+  const profile=document.getElementById('j-mobility')?.value||'standard';
+  const form=document.getElementById('journey-form');
+  const res=document.getElementById('journey-result');
+  if(!start||!form||!res)return;
+  const journey=buildJourney(start,seat,profile);
+  form.style.display='none';
+  res.style.display='block';
+  res.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div><div style="font-size:12px;font-weight:700">Your Route</div><div style="font-size:10px;color:var(--cyan)">Est. ${journey.totalTime}</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="resetJourney()">← Back</button>
+    </div>
+    ${journey.accessNote?`<div style="padding:7px 11px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.25);border-radius:8px;font-size:10px;color:#a78bfa;margin-bottom:11px">♿ ${journey.accessNote}</div>`:''}
+    ${journey.steps.map((s, i)=>`
+      <div class="ticket-stub" id="ticket-step-${i}">
+        <div class="ticket-perforation"></div>
+        <div class="ticket-header">
+          <span style="font-family:'Space Grotesk', sans-serif; font-size:9.5px; font-weight:800; color:var(--fan-navy); text-transform:uppercase; opacity: 0.6; letter-spacing:1.5px;">BOARDING PASS</span>
+          <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; font-weight:700; color:var(--blue-neon);">LEG 0${i+1}</span>
+        </div>
+        <div class="ticket-body" style="padding-bottom:12px;">
+          <div style="display:flex; gap:10px; align-items:flex-start;">
+            <div class="jstep-icon" style="background:rgba(22, 58, 64, 0.08); border-color:rgba(22, 58, 64, 0.2);">${s.icon}</div>
+            <div style="flex:1;">
+              <div class="jstep-loc" style="color:var(--fan-navy); font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:12.5px;">${s.loc}</div>
+              <div class="jstep-desc" style="color:rgba(27, 42, 60, 0.85); font-size:10.5px; line-height:1.45; margin-top:2px;">${s.desc}</div>
+              ${s.tip?`<div class="jstep-tip" style="margin-top:6px; font-size:9.5px; display:inline-block;">${s.tip}</div>`:''}
+            </div>
+          </div>
+        </div>
+        <div class="ticket-footer" style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed rgba(27,42,60,0.08); padding-top:10px;">
+          <div class="jstep-meta" style="color:rgba(27, 42, 60, 0.6); font-family:'IBM Plex Mono', monospace; font-size:9.5px; margin-top:0;">
+            <span>⏱ ${s.time}</span> &nbsp;|&nbsp; <span>📏 ${s.dist}</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="completeTicketLeg(${i}, this)" style="min-height:26px; height:26px; padding:2px 8px; font-size:9.5px; background:transparent; border:1px solid rgba(22, 58, 64, 0.2); color:var(--fan-teal);">Complete Leg</button>
+        </div>
+      </div>`).join('')}
+    <div class="eco-card" style="margin-top:10px">
+      <div style="font-size:10px;color:var(--green)">🌱 Taking public transit saves ~6.3 kg CO₂ vs driving alone today.</div>
+    </div>`;
+}
+function resetJourney(){
+  document.getElementById('journey-form').style.display='block';
+  document.getElementById('journey-result').style.display='none';
+}
+
+// Eco tracker
+const ECO_DATA={
+  transit:{score:92,carbon:'1.8 kg',badge:'🥇 Eco Champion',tip:'🌟 You\'re in the top 12% of eco-friendly fans! Transit saved 7.8 kg CO₂ vs driving solo. 🏆'},
+  carpool:{score:74,carbon:'4.2 kg',badge:'🥈 Green Traveller',tip:'💡 Add 1 more passenger to your carpool to halve your carbon footprint! Carpool Zone C (Lot D) is closest.'},
+  drive:  {score:38,carbon:'9.6 kg',badge:'🌿 Room to Improve',tip:'💡 Switch to NJ Transit tonight and save 7.8 kg CO₂. Trains run every 15 min to Penn Station. Want me to show departure times?'},
+};
+function setEco(mode, btn){
+  document.querySelectorAll('#pwa-eco .langbtn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  const d=ECO_DATA[mode]||ECO_DATA.transit;
+  const scoreText=document.getElementById('eco-score-text');if(scoreText)scoreText.textContent=d.score;
+  const ba=document.getElementById('eco-badge');if(ba)ba.textContent=d.badge;
+  const ca=document.getElementById('eco-carbon');if(ca)ca.textContent=d.carbon;
+  
+  const arcFill=document.getElementById('eco-arc-fill');
+  if(arcFill){
+    const len=110;
+    const offset=len*(1 - d.score/100);
+    arcFill.style.strokeDashoffset=offset;
+  }
+  const tip=document.getElementById('eco-tip');if(tip)tip.textContent=d.tip;
+}
+
+// Accept nudge
+function acceptNudge(id){
+  STATE.activeNudges=STATE.activeNudges.filter(n=>n.id!==id);
+  STATE.nudgesAccepted++;
+  // Reduce Gate 4 density
+  if(STATE.zones['gate-4']){
+    STATE.zones['gate-4'].currentOccupancy=Math.max(0,STATE.zones['gate-4'].currentOccupancy-.04);
+    STATE.zones['gate-4'].predictedOccupancy=Math.max(0,STATE.zones['gate-4'].predictedOccupancy-.06);
+  }
+  document.getElementById('pwa-nudge-area').innerHTML='<div style="padding:8px 12px;font-size:11px;color:var(--green)">✅ Route updated! Redirected via '+( STATE.zones['gate-2']?'Gate 2':' alternative gate')+'</div>';
+  setTimeout(()=>{const el=document.getElementById('pwa-nudge-area');if(el)el.innerHTML='';},3000);
+  render();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  LEAFLET MAP — MetLife Stadium, East Rutherford, NJ
+//  Free OpenStreetMap tiles — NO API KEY REQUIRED
+// ═══════════════════════════════════════════════════════════
+
+// Real-world coordinates for MetLife Stadium zones
+const ZONE_LATLNG = {
+  'gate-1':      { lat: 40.8148, lng: -74.0742, label: 'Gate 1\nNorth Entry' },
+  'gate-2':      { lat: 40.8135, lng: -74.0722, label: 'Gate 2\nEast Entry'  },
+  'gate-3':      { lat: 40.8118, lng: -74.0742, label: 'Gate 3\nSouth Entry' },
+  'gate-4':      { lat: 40.8135, lng: -74.0762, label: 'Gate 4\nWest Entry'  },
+  'concourse-a': { lat: 40.8148, lng: -74.0757, label: 'Concourse A\nNW Loop'  },
+  'concourse-b': { lat: 40.8148, lng: -74.0727, label: 'Concourse B\nNE Loop'  },
+  'concourse-c': { lat: 40.8120, lng: -74.0727, label: 'Concourse C\nSE Loop'  },
+  'concourse-d': { lat: 40.8120, lng: -74.0757, label: 'Concourse D\nSW Loop'  },
+  'transit-hub': { lat: 40.8100, lng: -74.0742, label: 'Transit Hub\nBus & Rail'},
+  'parking-lot': { lat: 40.8105, lng: -74.0768, label: 'Parking\nLots A–D'   },
+};
+
+let leafletMap = null;
+let leafletMarkers = {};
+let leafletHeatLayer = null;
+
+function initLeafletMap() {
+  const mapEl = document.getElementById('stadium-map');
+  if (!mapEl || !window.L) return;
+
+  // MetLife Stadium center
+  leafletMap = L.map('stadium-map', {
+    center: [40.8135, -74.0742],
+    zoom: 16,
+    zoomControl: true,
+    scrollWheelZoom: true,
+  });
+
+  // Light CartoDB tile layer — free, no API key
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/">CARTO</a>',
+    subdomains: 'abcd',
+    maxZoom: 20,
+  }).addTo(leafletMap);
+
+  // Stadium boundary polygon (approximate MetLife outline)
+  L.polygon([
+    [40.8152, -74.0768], [40.8152, -74.0716],
+    [40.8113, -74.0716], [40.8113, -74.0768],
+  ], {
+    color: 'rgba(59,130,246,0.6)',
+    weight: 2,
+    fillColor: 'rgba(59,130,246,0.06)',
+    fillOpacity: 1,
+    dashArray: '6 4',
+  }).addTo(leafletMap).bindPopup('<b>⚽ MetLife Stadium</b><br>Capacity: 80,000 · FIFA WC 2026');
+
+  // Stadium label
+  L.marker([40.8135, -74.0742], {
+    icon: L.divIcon({
+      html: '<div style="background:#ffffff;border:1px solid rgba(0,0,0,0.08);box-shadow:0 4px 12px rgba(0,0,0,0.06);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;color:#111116;white-space:nowrap;font-family:\'Instrument Sans\',sans-serif">⚽ MetLife Stadium</div>',
+      className: '',
+      iconAnchor: [60, 0],
+    }),
+  }).addTo(leafletMap);
+
+  // Zone circle markers
+  Object.entries(ZONE_LATLNG).forEach(([id, pos]) => {
+    const z = STATE.zones[id] || {};
+    const density = z.currentOccupancy || 0.3;
+    const color = dColor(density);
+    const cfg = ZONE_CFG[id] || {};
+    const isGate = cfg.type === 'gate';
+
+    const circle = L.circleMarker([pos.lat, pos.lng], {
+      radius: isGate ? 22 : 18,
+      color: color,
+      weight: 2.5,
+      fillColor: color,
+      fillOpacity: 0.25 + density * 0.4,
+    }).addTo(leafletMap);
+
+    // Popup with live stats
+    circle.bindPopup(() => {
+      const z2 = STATE.zones[id] || {};
+      const pct = Math.round((z2.currentOccupancy || 0) * 100);
+      const pred = Math.round((z2.predictedOccupancy || 0) * 100);
+      const col = dColor(z2.currentOccupancy || 0);
+      return `<div style="font-family:Inter,sans-serif;min-width:170px">
+        <div style="font-weight:700;font-size:13px;margin-bottom:8px">${cfg.name || id}</div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <span>Current</span><span style="color:${col};font-weight:700">${pct}%</span>
+        </div>
+        <div style="height:6px;background:#eee;border-radius:3px;margin-bottom:8px">
+          <div style="height:100%;width:${pct}%;background:${col};border-radius:3px"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+          <span>Predicted 20min</span><span style="color:${dColor(z2.predictedOccupancy||0)};font-weight:700">${pred}%</span>
+        </div>
+        <div style="font-size:11px;color:#666;margin-top:6px">
+          Scan rate: <b>${z2.scanRate||0}/min</b> · Wait: <b>${z2.waitTime||0}s</b>
+        </div>
+        <div style="margin-top:8px;padding:5px 8px;background:${col}22;border-radius:5px;font-size:11px;font-weight:700;color:${col}">
+          Status: ${(z2.status||'normal').toUpperCase()}
+        </div>
+      </div>`;
+    });
+
+    // Label
+    const label = L.marker([pos.lat, pos.lng], {
+      icon: L.divIcon({
+        html: '',
+        className: '',
+      }),
+      interactive: false,
+    }).addTo(leafletMap);
+
+    leafletMarkers[id] = { circle, label };
+  });
+
+  // Initialize heatmap layer (empty, will be updated)
+  leafletHeatLayer = L.heatLayer([], {
+    radius: 55,
+    blur: 35,
+    maxZoom: 17,
+    max: 1.0,
+    gradient: { 0.0: '#10b981', 0.4: '#f59e0b', 0.65: '#f97316', 0.85: '#ef4444', 1.0: '#7f1d1d' },
+  }).addTo(leafletMap);
+
+  updateLeafletMap();
+}
+
+function updateLeafletMap() {
+  if (!leafletMap || !window.L) return;
+
+  const heatPoints = [];
+
+  Object.entries(ZONE_LATLNG).forEach(([id, pos]) => {
+    const z = STATE.zones[id] || {};
+    const density = showPredicted ? (z.predictedOccupancy || 0) : (z.currentOccupancy || 0);
+    
+    // Bento colors: green for normal, amber for predicted congestion, sky blue for info density counts
+    let color = '#7CB342'; // green turf
+    if (density >= 0.7) {
+      color = '#F0A93E'; // amber
+    } else if (id.includes('concourse') || id === 'transit-hub' || id === 'parking-lot') {
+      color = '#4FAEE0'; // sky blue
+    }
+
+    // Labeled badge colors: amber for alert, sky blue for info, near-black for neutral counts
+    let badgeBg = '#161616'; // near-black neutral
+    if (density >= 0.7) {
+      badgeBg = '#F0A93E'; // amber alert
+    } else if (id.includes('concourse') || id === 'transit-hub' || id === 'parking-lot') {
+      badgeBg = '#4FAEE0'; // sky blue info
+    }
+
+    const cfg = ZONE_CFG[id] || {};
+    const isGate = cfg.type === 'gate';
+
+    const marker = leafletMarkers[id];
+    if (marker) {
+      // Update circle colour and size
+      marker.circle.setStyle({
+        color: color,
+        fillColor: color,
+        fillOpacity: 0.15 + density * 0.35,
+        weight: density >= 0.85 ? 3 : 1.5,
+      });
+      marker.circle.setRadius(isGate ? 20 + density * 14 : 16 + density * 10);
+
+      // Update label circular badge
+      marker.label.setIcon(L.divIcon({
+        html: `<div style="background:${badgeBg};color:#ffffff;font-family:'Instrument Sans',sans-serif;font-size:9.5px;font-weight:800;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,0.15);border:1.5px solid #ffffff;${density>=0.85?'animation:pulse-marker 1.2s infinite':''}">${Math.round(density*100)}</div>`,
+        className: '',
+        iconAnchor: [13, 13],
+      }));
+    }
+
+    // Heat point — intensity = density, spread by type
+    const spread = isGate ? 6 : 4;
+    for (let i = 0; i < spread; i++) {
+      heatPoints.push([
+        pos.lat + (Math.random() - 0.5) * 0.0008,
+        pos.lng + (Math.random() - 0.5) * 0.0008,
+        density,
+      ]);
+    }
+  });
+
+  // Update heatmap layer
+  if (leafletHeatLayer) {
+    leafletHeatLayer.setLatLngs(heatPoints);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  VISUALIZER & CUSTOM UI ACTIONS (Radar, Ticket stubs, Voice)
+// ═══════════════════════════════════════════════════════════
+
+// Switch visualizer tabs between OpenStreetMap satellite and polar radar seating bowl
+let currentVisualizer = 'map';
+function switchVisualizer(type, btn) {
+  currentVisualizer = type;
+  document.querySelectorAll('#vis-map-btn, #vis-radar-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  
+  const mapCont = document.getElementById('map-view-container');
+  const radarCont = document.getElementById('radar-view-container');
+  const focusBtn = document.getElementById('focus-btn');
+  
+  if (type === 'map') {
+    if (mapCont) mapCont.style.display = 'block';
+    if (radarCont) radarCont.style.display = 'none';
+    if (focusBtn) focusBtn.style.display = 'inline-flex';
+    updateLeafletMap();
+  } else {
+    if (mapCont) mapCont.style.display = 'none';
+    if (radarCont) radarCont.style.display = 'flex';
+    if (focusBtn) focusBtn.style.display = 'none';
+    updateRadarBowl();
+  }
+}
+
+// Polar coordinate math helper
+function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
+  var angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
+  return {
+    x: centerX + (radius * Math.cos(angleInRadians)),
+    y: centerY + (radius * Math.sin(angleInRadians))
+  };
+}
+
+// Generate concentric SVG paths
+function describeArc(x, y, r1, r2, startAngle, endAngle) {
+  var startOuter = polarToCartesian(x, y, r2, endAngle);
+  var endOuter = polarToCartesian(x, y, r2, startAngle);
+  var startInner = polarToCartesian(x, y, r1, endAngle);
+  var endInner = polarToCartesian(x, y, r1, startAngle);
+  
+  var largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+  
+  var d = [
+    "M", startOuter.x, startOuter.y,
+    "A", r2, r2, 0, largeArcFlag, 0, endOuter.x, endOuter.y,
+    "L", endInner.x, endInner.y,
+    "A", r1, r1, 0, largeArcFlag, 1, startInner.x, startInner.y,
+    "Z"
+  ].join(" ");
+  
+  return d;       
+}
+
+// Build Seating Bowl Radar SVG elements dynamically
+function initRadarBowl() {
+  const group = document.getElementById('radar-segments-group');
+  if (!group) return;
+  
+  // Outer wedges (Gates) and Inner wedges (Concourses) angles matching MetLife bowl
+  const zones = {
+    'gate-1':      { r1: 115, r2: 160, start: 225, end: 315, name: 'Gate 1 – North Entry' },
+    'gate-2':      { r1: 115, r2: 160, start: 315, end: 405, name: 'Gate 2 – East Entry' },  // 315 to 45
+    'gate-3':      { r1: 115, r2: 160, start: 45,  end: 135, name: 'Gate 3 – South Entry' },
+    'gate-4':      { r1: 115, r2: 160, start: 135, end: 225, name: 'Gate 4 – West Entry' },
+    
+    'concourse-a': { r1: 65,  r2: 115, start: 180, end: 270, name: 'Concourse A – NW Loop' },
+    'concourse-b': { r1: 65,  r2: 115, start: 270, end: 360, name: 'Concourse B – NE Loop' },
+    'concourse-c': { r1: 65,  r2: 115, start: 0,   end: 90,  name: 'Concourse C – SE Loop' },
+    'concourse-d': { r1: 65,  r2: 115, start: 90,  end: 180, name: 'Concourse D – SW Loop' }
+  };
+  
+  Object.entries(zones).forEach(([id, z]) => {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('id', `radar-path-${id}`);
+    path.setAttribute('class', 'radar-segment');
+    path.setAttribute('d', describeArc(200, 200, z.r1, z.r2, z.start, z.end));
+    path.setAttribute('fill', 'rgba(30,127,76,0.15)');
+    
+    // Hover tooltips for Seating bowl slices
+    path.addEventListener('mouseenter', () => {
+      const zData = STATE.zones[id];
+      if (!zData) return;
+      
+      const pct = Math.round(zData.currentOccupancy * 100);
+      const pred = Math.round(zData.predictedOccupancy * 100);
+      const color = dColor(zData.currentOccupancy);
+      
+      path.setAttribute('stroke-width', '2.5');
+      path.setAttribute('stroke', '#ffffff');
+      path.setAttribute('filter', 'drop-shadow(0 0 8px ' + color + ')');
+    });
+    
+    path.addEventListener('mouseleave', () => {
+      path.setAttribute('stroke-width', '1.5');
+      path.setAttribute('stroke', 'rgba(143, 163, 174, 0.15)');
+      path.setAttribute('filter', '');
+    });
+    
+    // Click opens details popup
+    path.addEventListener('click', () => {
+      alert(`${z.name}\n-----------------------------\nCurrent Occupancy: ${Math.round(STATE.zones[id].currentOccupancy*100)}%\n20-min Projection: ${Math.round(STATE.zones[id].predictedOccupancy*100)}%\nWait Time: ${STATE.zones[id].waitTime}s\nScan rate: ${STATE.zones[id].scanRate}/min`);
+    });
+    
+    group.appendChild(path);
+  });
+  
+  // Draw circular pods for Transit Hub and Parking Lot
+  const pods = {
+    'transit-hub': { cx: 200, cy: 375, r: 16, label: 'Transit Hub' },
+    'parking-lot': { cx: 50,  cy: 350, r: 16, label: 'Parking Lots A-D' }
+  };
+  
+  Object.entries(pods).forEach(([id, p]) => {
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('id', `radar-path-${id}`);
+    circle.setAttribute('class', 'radar-segment');
+    circle.setAttribute('cx', p.cx);
+    circle.setAttribute('cy', p.cy);
+    circle.setAttribute('r', p.r);
+    circle.setAttribute('fill', 'rgba(30,127,76,0.15)');
+    
+    circle.addEventListener('mouseenter', () => {
+      const zData = STATE.zones[id];
+      if (!zData) return;
+      circle.setAttribute('stroke-width', '2.5');
+      circle.setAttribute('stroke', '#ffffff');
+    });
+    circle.addEventListener('mouseleave', () => {
+      circle.setAttribute('stroke-width', '1.5');
+      circle.setAttribute('stroke', 'rgba(143, 163, 174, 0.15)');
+    });
+    circle.addEventListener('click', () => {
+      alert(`${p.label}\nCurrent Occupancy: ${Math.round(STATE.zones[id].currentOccupancy*100)}%\nWait Time: ${STATE.zones[id].waitTime}s`);
+    });
+    
+    group.appendChild(circle);
+    
+    // Label tag
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', p.cx);
+    text.setAttribute('y', p.cy + 3.5);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('class', 'radar-text');
+    text.setAttribute('font-size', '8.5px');
+    text.textContent = id === 'transit-hub' ? 'TR' : 'PK';
+    group.appendChild(text);
+  });
+}
+
+// Update segment colours based on simulation density
+function updateRadarBowl() {
+  if (currentVisualizer !== 'radar') return;
+  
+  Object.keys(ZONE_CFG).forEach(id => {
+    const z = STATE.zones[id];
+    if (!z) return;
+    const density = showPredicted ? z.predictedOccupancy : z.currentOccupancy;
+    const color = dColor(density);
+    
+    const path = document.getElementById(`radar-path-${id}`);
+    if (path) {
+      path.setAttribute('fill', color);
+      path.setAttribute('fill-opacity', 0.20 + density * 0.50);
+      
+      // Pulse animation if bottleneck is detected
+      if (density >= 0.85) {
+        path.style.animation = 'crit 1.5s ease-in-out infinite';
+      } else {
+        path.style.animation = '';
+      }
+    }
+  });
+}
+
+// Completed leg button handler
+function completeTicketLeg(index, btn) {
+  const ticket = document.getElementById(`ticket-step-${index}`);
+  if (!ticket) return;
+  
+  ticket.classList.toggle('completed');
+  if (ticket.classList.contains('completed')) {
+    btn.textContent = '✓ Completed';
+    btn.style.background = 'rgba(46,139,87,0.12)';
+    btn.style.borderColor = 'var(--fan-green)';
+    btn.style.color = 'var(--fan-green)';
+    
+    // Visual tear-off effect (slide out)
+    ticket.style.transform = 'translateX(100%)';
+    ticket.style.opacity = '0';
+    setTimeout(() => {
+      ticket.style.display = 'none';
+    }, 450);
+  } else {
+    btn.textContent = 'Complete Leg';
+    btn.style.background = 'transparent';
+    btn.style.borderColor = 'rgba(22, 58, 64, 0.2)';
+    btn.style.color = 'var(--fan-teal)';
+  }
+}
+
+// Voice mic record toggle helper
+let voiceRecordingActive = false;
+let voiceRecordTimeout = null;
+function toggleVoiceAssistant(btn) {
+  const waveform = document.getElementById('pwa-voice-waveform');
+  const chatInput = document.getElementById('chat-input');
+  
+  voiceRecordingActive = !voiceRecordingActive;
+  
+  // Bounce animation wave-bars
+  const waveBars = document.querySelectorAll('.wave-bar');
+  
+  if (voiceRecordingActive) {
+    btn.textContent = '⏹';
+    btn.style.background = 'var(--red)';
+    btn.style.color = '#ffffff';
+    if (waveform) waveform.style.display = 'flex';
+    
+    waveBars.forEach(bar => bar.classList.add('active'));
+    
+    // Simulate recognized speech after 2 seconds
+    voiceRecordTimeout = setTimeout(() => {
+      if (chatInput) {
+        chatInput.value = "Where is Gate 2?";
+        // Send message automatically
+        sendChat();
+      }
+      toggleVoiceAssistant(btn); // Reset mic state
+    }, 2000);
+  } else {
+    btn.textContent = '🎤';
+    btn.style.background = 'var(--fan-gold)';
+    btn.style.color = 'var(--fan-navy)';
+    if (waveform) waveform.style.display = 'none';
+    waveBars.forEach(bar => bar.classList.remove('active'));
+    if (voiceRecordTimeout) clearTimeout(voiceRecordTimeout);
+  }
+}
+
+function toggleHighContrast() {
+  document.body.classList.toggle('high-contrast');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  initCharts();
+  initLeafletMap();
+  initRadarBowl(); // Initialize Seating Bowl Radar paths
+  tick();          // First simulation tick
+  setInterval(tick, 3000);
+  setInterval(() => {
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+  }, 1000);
+});
+</script>
+</body>
+</html>
+
