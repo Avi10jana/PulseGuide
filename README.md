@@ -1,6 +1,8 @@
 # ⚽ PulseGuide — FIFA World Cup 2026 Smart Stadium Platform
 ## Challenge 4: Smart Stadiums & Tournament Operations
 
+![PulseGuide Bento Dashboard](screenshots/dashboard.png)
+
 > **The core innovation:** A **Predictive Crowd Digital Twin** that forecasts crowd congestion 15–20 minutes ahead and proactively pushes personalized, multilingual, accessibility-aware rerouting nudges — *actively shaping crowd flow* rather than just responding to it.
 
 ---
@@ -40,6 +42,8 @@ No backend setup, terminal commands, or API keys are required. All styling, char
 │   ─ Chart.js line/bar data rendering                                        │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
+
+![PulseGuide Fan App Companion](screenshots/mobile_pwa.png)
 
 ---
 
